@@ -232,13 +232,11 @@
 <style id="hero-works-style">
   #hero{flex-direction:column;justify-content:center;gap:20px}
   #hero .hero-works{width:100%}
-  .works-box{position:relative;height:clamp(210px,38vh,340px);overflow:hidden}
+  .works-box{position:relative;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab;height:clamp(210px,38vh,340px);overflow:hidden}
   .works-track{position:relative;height:100%}
   .works-track a{position:absolute;top:0;left:50%;display:none;width:46%;height:100%;padding:3px;box-sizing:border-box;background:linear-gradient(135deg,#FF2BD6,#7C3AED 50%,#22E6F2);clip-path:polygon(20px 0,100% 0,100% calc(100% - 20px),calc(100% - 20px) 100%,0 100%,0 20px);transition:transform .5s ease,opacity .5s ease,filter .5s ease;will-change:transform}
-  #hero .works-track img{position:static;inset:auto;z-index:auto;display:block;width:100%;height:100%;object-fit:contain;background:#0D0628}
-  .works-btn{position:absolute;top:50%;transform:translateY(-50%);width:40px;height:52px;border:0;background:#22E6F2;color:#05121A;font-size:18px;z-index:20}
-  .works-btn:hover{background:#FF2BD6}
-  .works-btn.prev{left:3px}.works-btn.next{right:3px}
+  .works-box.dragging{cursor:grabbing}
+  #hero .works-track img{-webkit-user-drag:none;position:static;inset:auto;z-index:auto;display:block;width:100%;height:100%;object-fit:contain;background:#0D0628}
   #hero .works-count{margin-top:10px;text-align:center;font-family:'Orbitron',sans-serif;font-size:14px;color:#22E6F2}
   @media(max-width:768px){.works-track a{width:70%}}
 </style>
@@ -277,8 +275,7 @@
       <div class="container hero-works" data-aos="fade-up" data-aos-delay="200">
         <div class="works-box">
           <div class="works-track"></div>
-          <button type="button" class="works-btn prev" aria-label="Previous work">&#10094;</button>
-          <button type="button" class="works-btn next" aria-label="Next work">&#10095;</button>
+          
         </div>
         <div class="works-count"></div>
       </div>
@@ -1510,7 +1507,7 @@
 <script>
 (function () {
   var box = document.querySelector('.works-box'), track = box.querySelector('.works-track');
-  var count = document.querySelector('.works-count'), seen = {}, i = 0, paused = false, slides = [];
+  var count = document.querySelector('.works-count'), seen = {}, i = 0, paused = false, moved = false, slides = [];
   var X = [0, 62, 104, 130], S = [1, .8, .64, .5], O = [1, .7, .35, 0];
   document.querySelectorAll('.portfolio-content img').forEach(function (img) {
     var src = img.getAttribute('src');
@@ -1520,7 +1517,8 @@
     var idx = slides.length;
     a.href = src; a.target = '_blank';
     pic.dataset.src = src; pic.alt = title ? title.textContent : 'My work';
-    a.onclick = function (e) { if (idx !== i) { e.preventDefault(); show(idx); } };
+    a.draggable = false; pic.draggable = false;
+    a.onclick = function (e) { if (moved) { e.preventDefault(); return; } if (idx !== i) { e.preventDefault(); show(idx); } };
     a.appendChild(pic); track.appendChild(a); slides.push(a);
   });
   var total = slides.length;
@@ -1543,16 +1541,30 @@
     count.textContent = (i + 1) + ' / ' + total;
   }
   function show(n) { i = (n + total) % total; layout(); }
-  box.querySelector('.prev').onclick = function () { show(i - 1); };
-  box.querySelector('.next').onclick = function () { show(i + 1); };
   box.onmouseenter = function () { paused = true; };
   box.onmouseleave = function () { paused = false; };
   var x0 = null;
-  box.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; paused = true; }, { passive: true });
-  box.addEventListener('touchend', function (e) {
-    if (x0 !== null) { var dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) show(i + (dx < 0 ? 1 : -1)); }
-    x0 = null; paused = false;
+  box.addEventListener('pointerdown', function (e) {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    x0 = e.clientX; moved = false; paused = true; box.classList.add('dragging');
   });
+  function end(e) {
+    if (x0 === null) return;
+    var dx = e.clientX - x0;
+    if (Math.abs(dx) > 40) { moved = true; show(i + (dx < 0 ? 1 : -1)); }
+    else if (Math.abs(dx) > 6) moved = true;
+    x0 = null; box.classList.remove('dragging');
+  }
+  window.addEventListener('pointerup', end);
+  window.addEventListener('pointercancel', function () { x0 = null; box.classList.remove('dragging'); });
+  var wheelAt = 0;
+  box.addEventListener('wheel', function (e) {
+    if (Math.abs(e.deltaX) > Math.abs(e.deltaY) && Math.abs(e.deltaX) > 20) {
+      e.preventDefault();
+      var now = Date.now();
+      if (now - wheelAt > 450) { wheelAt = now; show(i + (e.deltaX > 0 ? 1 : -1)); }
+    }
+  }, { passive: false });
   layout();
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     setInterval(function () { if (!paused) show(i + 1); }, 3500);
