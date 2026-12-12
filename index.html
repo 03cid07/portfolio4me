@@ -263,6 +263,27 @@
       </div>
     </section>
 
+<section id="works" class="section">
+  <div class="container section-title"><h2>My Works</h2></div>
+  <div class="container">
+    <div class="works-box">
+      <div class="works-track"></div>
+      <button type="button" class="works-btn prev" aria-label="Previous work">&#10094;</button>
+      <button type="button" class="works-btn next" aria-label="Next work">&#10095;</button>
+    </div>
+    <p class="works-count"></p>
+  </div>
+</section>
+<style>
+  .works-box{position:relative;padding:3px;background:linear-gradient(135deg,#FF2BD6,#7C3AED 50%,#22E6F2);clip-path:polygon(28px 0,100% 0,100% calc(100% - 28px),calc(100% - 28px) 100%,0 100%,0 28px)}
+  .works-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;background:#0D0628}
+  .works-track a{flex:0 0 100%;scroll-snap-align:start}
+  .works-track img{display:block;width:100%;height:clamp(240px,60vh,520px);object-fit:contain}
+  .works-btn{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:56px;border:0;background:#22E6F2;color:#05121A;font-size:20px}
+  .works-btn:hover{background:#FF2BD6}
+  .works-btn.prev{left:3px}.works-btn.next{right:3px}
+  .works-count{margin-top:12px;text-align:center;font-family:'Orbitron',sans-serif;color:#22E6F2}
+</style>
 <section id="testimonials" class="testimonials section">
       <div class="container section-title" data-aos="fade-up">
         <h2>MAJOR</h2>
@@ -1485,5 +1506,38 @@
     });
   </script>
 
+<script>
+(function () {
+  var box = document.querySelector('.works-box'), track = box.querySelector('.works-track');
+  var count = document.querySelector('.works-count'), seen = {}, i = 0, paused = false;
+  document.querySelectorAll('.portfolio-content img').forEach(function (img) {
+    var src = img.getAttribute('src');
+    if (seen[src]) return;
+    seen[src] = true;
+    var a = document.createElement('a'), pic = document.createElement('img'), title = img.parentNode.querySelector('h4');
+    a.href = src; a.target = '_blank';
+    pic.src = src; pic.loading = 'lazy'; pic.alt = title ? title.textContent : 'My work';
+    a.appendChild(pic); track.appendChild(a);
+  });
+  var total = track.children.length;
+  function show(n) {
+    i = (n + total) % total;
+    track.scrollTo({ left: i * track.clientWidth, behavior: 'smooth' });
+    count.textContent = (i + 1) + ' / ' + total;
+  }
+  box.querySelector('.prev').onclick = function () { show(i - 1); };
+  box.querySelector('.next').onclick = function () { show(i + 1); };
+  box.onmouseenter = function () { paused = true; };
+  box.onmouseleave = function () { paused = false; };
+  track.addEventListener('scroll', function () {
+    i = Math.round(track.scrollLeft / track.clientWidth);
+    count.textContent = (i + 1) + ' / ' + total;
+  });
+  count.textContent = '1 / ' + total;
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    setInterval(function () { if (!paused) show(i + 1); }, 3000);
+  }
+})();
+</script>
 </body>
 </html>
