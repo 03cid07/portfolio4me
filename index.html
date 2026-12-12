@@ -255,6 +255,26 @@
   @keyframes cp-blink{50%{opacity:0}}
   @keyframes cp-glitch{0%,86%,100%{transform:none;text-shadow:3px 0 #FF2BD6,-3px 0 #22E6F2,0 0 18px #7C3AED}88%{transform:translate(-4px,1px) skewX(8deg);text-shadow:-6px 0 #FF2BD6,6px 0 #22E6F2,0 0 18px #7C3AED}91%{transform:translate(4px,-1px) skewX(-8deg);text-shadow:6px 0 #FF2BD6,-6px 0 #22E6F2,0 0 18px #7C3AED}94%{transform:translate(0,2px);text-shadow:2px 0 #22E6F2,-2px 0 #FF2BD6,0 0 18px #7C3AED}}
 </style>
+<style id="mobile-tweaks">
+  body.glightbox-open .header-toggle,body.glightbox-open #scroll-top{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+  @media(hover:none){.portfolio .portfolio-content .portfolio-info{display:none!important}}
+  @media(max-width:768px){
+    .works-box{height:clamp(150px,24vh,200px)}
+    .works-track a{width:58%}
+    #hero{gap:14px}
+    .testimonials .testimonial-item{min-height:0!important;padding:20px 16px!important;margin:14px 16px!important}
+    .testimonials .testimonial-item .stars{margin-bottom:8px!important;font-size:13px}
+    .testimonials .testimonial-item p{font-size:14px;margin-bottom:10px!important}
+    .testimonials .testimonial-item .testimonial-img{width:96px!important;height:96px!important}
+    .testimonials .testimonial-item h3{font-size:16px!important;margin:8px 0 3px!important}
+    .testimonials .testimonial-item h4{font-size:12px!important}
+    body.glightbox-open #header{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+    .glightbox-clean .gslide{width:94vw}
+    .glightbox-clean .gslide-image img{max-height:66vh}
+    .glightbox-mobile .glightbox-container .gslide-description{position:absolute!important;left:0;right:0;bottom:0;height:auto!important;flex:none!important;padding:10px 16px!important;background:rgba(14,14,20,.92)!important;border-radius:0!important}
+    .glightbox-clean .gslide-title{font-size:14px;margin-bottom:3px}
+  }
+</style>
 </head>
 
 <body class="index-page">
@@ -1584,6 +1604,16 @@
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     setInterval(function () { if (!paused) show(i + 1); }, 3500);
   }
+})();
+</script>
+<script id="tap-open">
+(function () {
+  if (!matchMedia('(hover: none)').matches) return;
+  document.querySelectorAll('.portfolio-content').forEach(function (c) {
+    var l = c.querySelector('a.glightbox');
+    if (!l) return;
+    c.addEventListener('click', function (e) { if (!e.target.closest('a')) l.click(); });
+  });
 })();
 </script>
 </body>
