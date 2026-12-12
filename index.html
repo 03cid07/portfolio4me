@@ -230,17 +230,17 @@
   #header .profile-img img{display:block;margin:0 auto;width:130px!important;height:130px!important;object-fit:cover;border:0!important;border-radius:0!important;padding:4px;background:linear-gradient(135deg,#FF2BD6,#7C3AED 50%,#22E6F2);clip-path:polygon(26px 0,100% 0,100% calc(100% - 26px),calc(100% - 26px) 100%,0 100%,0 26px)}
 </style>
 <style id="hero-works-style">
-  #hero{flex-direction:column;justify-content:center;gap:28px}
+  #hero{flex-direction:column;justify-content:center;gap:20px}
   #hero .hero-works{width:100%}
-  .works-box{position:relative;padding:3px;background:linear-gradient(135deg,#FF2BD6,#7C3AED 50%,#22E6F2);clip-path:polygon(22px 0,100% 0,100% calc(100% - 22px),calc(100% - 22px) 100%,0 100%,0 22px)}
-  .works-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;background:#0D0628}
-  .works-track::-webkit-scrollbar{display:none}
-  .works-track a{flex:0 0 100%;scroll-snap-align:start}
-  #hero .works-track img{position:static;inset:auto;z-index:auto;display:block;width:100%;height:clamp(180px,32vh,320px);object-fit:contain}
-  .works-btn{position:absolute;top:50%;transform:translateY(-50%);width:40px;height:52px;border:0;background:#22E6F2;color:#05121A;font-size:18px;z-index:2}
+  .works-box{position:relative;height:clamp(210px,38vh,340px);overflow:hidden}
+  .works-track{position:relative;height:100%}
+  .works-track a{position:absolute;top:0;left:50%;display:none;width:46%;height:100%;padding:3px;box-sizing:border-box;background:linear-gradient(135deg,#FF2BD6,#7C3AED 50%,#22E6F2);clip-path:polygon(20px 0,100% 0,100% calc(100% - 20px),calc(100% - 20px) 100%,0 100%,0 20px);transition:transform .5s ease,opacity .5s ease,filter .5s ease;will-change:transform}
+  #hero .works-track img{position:static;inset:auto;z-index:auto;display:block;width:100%;height:100%;object-fit:contain;background:#0D0628}
+  .works-btn{position:absolute;top:50%;transform:translateY(-50%);width:40px;height:52px;border:0;background:#22E6F2;color:#05121A;font-size:18px;z-index:20}
   .works-btn:hover{background:#FF2BD6}
   .works-btn.prev{left:3px}.works-btn.next{right:3px}
   #hero .works-count{margin-top:10px;text-align:center;font-family:'Orbitron',sans-serif;font-size:14px;color:#22E6F2}
+  @media(max-width:768px){.works-track a{width:70%}}
 </style>
 </head>
 
@@ -1510,33 +1510,52 @@
 <script>
 (function () {
   var box = document.querySelector('.works-box'), track = box.querySelector('.works-track');
-  var count = document.querySelector('.works-count'), seen = {}, i = 0, paused = false;
+  var count = document.querySelector('.works-count'), seen = {}, i = 0, paused = false, slides = [];
+  var X = [0, 62, 104, 130], S = [1, .8, .64, .5], O = [1, .7, .35, 0];
   document.querySelectorAll('.portfolio-content img').forEach(function (img) {
     var src = img.getAttribute('src');
     if (seen[src]) return;
     seen[src] = true;
     var a = document.createElement('a'), pic = document.createElement('img'), title = img.parentNode.querySelector('h4');
+    var idx = slides.length;
     a.href = src; a.target = '_blank';
-    pic.src = src; pic.loading = 'lazy'; pic.alt = title ? title.textContent : 'My work';
-    a.appendChild(pic); track.appendChild(a);
+    pic.dataset.src = src; pic.alt = title ? title.textContent : 'My work';
+    a.onclick = function (e) { if (idx !== i) { e.preventDefault(); show(idx); } };
+    a.appendChild(pic); track.appendChild(a); slides.push(a);
   });
-  var total = track.children.length;
-  function show(n) {
-    i = (n + total) % total;
-    track.scrollTo({ left: i * track.clientWidth, behavior: 'smooth' });
+  var total = slides.length;
+  function layout() {
+    slides.forEach(function (a, idx) {
+      var d = idx - i;
+      if (d > total / 2) d -= total;
+      if (d < -total / 2) d += total;
+      var n = Math.abs(d), pic = a.firstChild;
+      if (n > 3) { a.style.display = 'none'; return; }
+      if (!pic.getAttribute('src')) pic.src = pic.dataset.src;
+      var sign = d < 0 ? -1 : 1;
+      a.style.display = 'block';
+      a.style.transform = 'translateX(' + (-50 + sign * X[n]) + '%) scale(' + S[n] + ')';
+      a.style.opacity = O[n];
+      a.style.zIndex = 10 - n;
+      a.style.filter = n ? 'brightness(.55)' : 'none';
+      a.style.pointerEvents = n > 2 ? 'none' : 'auto';
+    });
     count.textContent = (i + 1) + ' / ' + total;
   }
+  function show(n) { i = (n + total) % total; layout(); }
   box.querySelector('.prev').onclick = function () { show(i - 1); };
   box.querySelector('.next').onclick = function () { show(i + 1); };
   box.onmouseenter = function () { paused = true; };
   box.onmouseleave = function () { paused = false; };
-  track.addEventListener('scroll', function () {
-    i = Math.round(track.scrollLeft / track.clientWidth);
-    count.textContent = (i + 1) + ' / ' + total;
+  var x0 = null;
+  box.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; paused = true; }, { passive: true });
+  box.addEventListener('touchend', function (e) {
+    if (x0 !== null) { var dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) show(i + (dx < 0 ? 1 : -1)); }
+    x0 = null; paused = false;
   });
-  count.textContent = '1 / ' + total;
+  layout();
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    setInterval(function () { if (!paused) show(i + 1); }, 3000);
+    setInterval(function () { if (!paused) show(i + 1); }, 3500);
   }
 })();
 </script>
