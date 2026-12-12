@@ -229,6 +229,19 @@
   #header .profile-img{filter:drop-shadow(0 0 10px #FF2BD6)}
   #header .profile-img img{display:block;margin:0 auto;width:130px!important;height:130px!important;object-fit:cover;border:0!important;border-radius:0!important;padding:4px;background:linear-gradient(135deg,#FF2BD6,#7C3AED 50%,#22E6F2);clip-path:polygon(26px 0,100% 0,100% calc(100% - 26px),calc(100% - 26px) 100%,0 100%,0 26px)}
 </style>
+<style id="hero-works-style">
+  #hero{flex-direction:column;justify-content:center;gap:28px}
+  #hero .hero-works{width:100%}
+  .works-box{position:relative;padding:3px;background:linear-gradient(135deg,#FF2BD6,#7C3AED 50%,#22E6F2);clip-path:polygon(22px 0,100% 0,100% calc(100% - 22px),calc(100% - 22px) 100%,0 100%,0 22px)}
+  .works-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;background:#0D0628}
+  .works-track::-webkit-scrollbar{display:none}
+  .works-track a{flex:0 0 100%;scroll-snap-align:start}
+  #hero .works-track img{position:static;inset:auto;z-index:auto;display:block;width:100%;height:clamp(180px,32vh,320px);object-fit:contain}
+  .works-btn{position:absolute;top:50%;transform:translateY(-50%);width:40px;height:52px;border:0;background:#22E6F2;color:#05121A;font-size:18px;z-index:2}
+  .works-btn:hover{background:#FF2BD6}
+  .works-btn.prev{left:3px}.works-btn.next{right:3px}
+  #hero .works-count{margin-top:10px;text-align:center;font-family:'Orbitron',sans-serif;font-size:14px;color:#22E6F2}
+</style>
 </head>
 
 <body class="index-page">
@@ -261,29 +274,17 @@
         <p>My work <span class="" data-typed-items=""></span><span class="typed-cursor typed-cursor--blink" aria-hidden="true"></span></p>
         <a href="#testimonials" id="get-started">Get Started &#9654;</a>
       </div>
+      <div class="container hero-works" data-aos="fade-up" data-aos-delay="200">
+        <div class="works-box">
+          <div class="works-track"></div>
+          <button type="button" class="works-btn prev" aria-label="Previous work">&#10094;</button>
+          <button type="button" class="works-btn next" aria-label="Next work">&#10095;</button>
+        </div>
+        <div class="works-count"></div>
+      </div>
     </section>
 
-<section id="works" class="section">
-  <div class="container section-title"><h2>My Works</h2></div>
-  <div class="container">
-    <div class="works-box">
-      <div class="works-track"></div>
-      <button type="button" class="works-btn prev" aria-label="Previous work">&#10094;</button>
-      <button type="button" class="works-btn next" aria-label="Next work">&#10095;</button>
-    </div>
-    <p class="works-count"></p>
-  </div>
-</section>
-<style>
-  .works-box{position:relative;padding:3px;background:linear-gradient(135deg,#FF2BD6,#7C3AED 50%,#22E6F2);clip-path:polygon(28px 0,100% 0,100% calc(100% - 28px),calc(100% - 28px) 100%,0 100%,0 28px)}
-  .works-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;background:#0D0628}
-  .works-track a{flex:0 0 100%;scroll-snap-align:start}
-  .works-track img{display:block;width:100%;height:clamp(240px,60vh,520px);object-fit:contain}
-  .works-btn{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:56px;border:0;background:#22E6F2;color:#05121A;font-size:20px}
-  .works-btn:hover{background:#FF2BD6}
-  .works-btn.prev{left:3px}.works-btn.next{right:3px}
-  .works-count{margin-top:12px;text-align:center;font-family:'Orbitron',sans-serif;color:#22E6F2}
-</style>
+
 <section id="testimonials" class="testimonials section">
       <div class="container section-title" data-aos="fade-up">
         <h2>MAJOR</h2>
