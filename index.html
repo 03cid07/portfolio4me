@@ -158,12 +158,32 @@
       .glightbox-clean .gslide-image img { max-height: 60vh; }
     }
   </style>
-<style>@media (min-width:1200px){.main{margin-left:0}}</style>
+
 </head>
 
 <body class="index-page">
 
-  <main class="main">
+  <header id="header" class="header dark-background d-flex flex-column">
+    <i class="header-toggle d-xl-none bi bi-list"></i>
+
+    <div class="profile-img">
+      <img src="assets/img/pfp.jpg" alt="" class="img-fluid rounded-circle">
+    </div>
+
+    <a href="index.html" class="logo d-flex align-items-center justify-content-center">
+      <h1 class="sitename">Mark Agagad</h1>
+    </a>
+
+    <nav id="navmenu" class="navmenu">
+      <ul>
+        <li><a href="#hero" class="active"><i class="bi bi-house navicon"></i>Home</a></li>
+        <li><a href="#testimonials"><i class="bi bi-person-badge navicon"></i> Instructor</a></li>
+        <li><a href="#portfolio"><i class="bi bi-images navicon"></i> Portfolio</a></li>
+      </ul>
+    </nav>
+  </header>
+
+<main class="main">
 <section id="hero" class="hero section dark-background">
       <img src="assets/img/front.jpg" alt="" data-aos="fade-in">
       <div class="container" data-aos="fade-up" data-aos-delay="100">
