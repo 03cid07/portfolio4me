@@ -1,0 +1,38 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='1200' height='1200' viewBox='0 0 1200 1200' fill='none' stroke-linecap='round' stroke-linejoin='round'>
+<g stroke='#26D7E8' stroke-width='2' opacity='.5'>
+<polygon points='230,120 325,175 325,285 230,340 135,285 135,175'/>
+<polygon points='230,150 299,190 299,270 230,310 161,270 161,190' stroke-dasharray='10 8'/>
+<path d='M230 120V84M325 175l30-17M135 175l-30-17' stroke-width='3'/>
+</g>
+<g transform='translate(900 820)' stroke='#FF2E88' stroke-width='2' opacity='.5'>
+<circle r='160' stroke-dasharray='3 11'/><circle r='126'/>
+<circle r='90' stroke='#26D7E8' stroke-dasharray='24 10'/>
+<circle r='6' fill='#FF2E88' stroke='none'/>
+<path d='M-184 0H-76M76 0H184M0 -184V-76M0 76V184' stroke='#26D7E8'/>
+<path d='M0 -160L10 -142H-10Z' fill='#FF2E88' stroke='none'/>
+</g>
+<g stroke='#F046F0' stroke-width='2' opacity='.5'>
+<polygon points='900,90 990,250 810,250'/><polygon points='900,132 954,230 846,230' stroke-dasharray='6 6'/>
+<polygon points='140,980 190,1066 90,1066'/>
+</g>
+<g stroke='#26D7E8' stroke-width='3' opacity='.55'>
+<path d='M80 560V520H120M320 520H360V560M80 780V820H120M320 820H360V780'/>
+</g>
+<g stroke='#FF2E88' stroke-width='2' opacity='.55'>
+<path d='M480 70v26M467 83h26'/><path d='M560 560v26M547 573h26'/><path d='M1100 560v26M1087 573h26'/><path d='M470 980v26M457 993h26'/><path d='M40 380v26M27 393h26'/>
+</g>
+<g stroke='#FF2E88' stroke-width='4' opacity='.5'><path d='M470 300l18 18-18 18M496 300l18 18-18 18M522 300l18 18-18 18'/></g>
+<g stroke='#26D7E8' stroke-width='3' opacity='.45'><path d='M620 700l12-16M638 700l12-16M656 700l12-16M674 700l12-16M692 700l12-16M710 700l12-16'/></g>
+<path d='M120 440H420' stroke='#26D7E8' opacity='.35' stroke-width='2' stroke-dasharray='2 10'/>
+<g stroke='#26D7E8' stroke-width='2' opacity='.45' transform='translate(640 330)'>
+<polygon points='0,-150 150,0 0,150 -150,0'/><polygon points='0,-100 100,0 0,100 -100,0' stroke-dasharray='8 8' stroke='#F046F0'/>
+<path d='M-190 0H-150M150 0H190M0 -190V-150M0 150V190'/><circle r='8' stroke='#FF2E88'/>
+</g>
+<g stroke='#FF2E88' stroke-width='2' opacity='.5'>
+<polygon points='1000,720 1052,750 1052,810 1000,840 948,810 948,750' transform='translate(0 -500)'/>
+<polygon points='1052,350 1104,380 1104,440 1052,470 1000,440 1000,380' fill='#FF2E88' fill-opacity='.12'/>
+<polygon points='948,350 1000,380 1000,440 948,470 896,440 896,380'/>
+</g>
+<g stroke='#26D7E8' stroke-width='2' opacity='.5'><path d='M160 900H300L340 940H560'/><circle cx='580' cy='940' r='7'/></g>
+<g stroke='#F046F0' stroke-width='2' opacity='.45' transform='translate(700 1060)'><circle r='54'/><circle r='34' stroke-dasharray='5 6'/><path d='M-74 0H-54M54 0H74M0 -74V-54M0 54V74'/></g>
+</svg>
