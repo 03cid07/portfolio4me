@@ -1893,7 +1893,7 @@
   #tech-jump b{position:absolute;left:0;right:0;top:calc(50% + min(46vw,34vh) + 4px);text-align:center;color:#fff;font-size:clamp(34px,8vmin,64px);font-weight:900;letter-spacing:.15em;text-shadow:0 0 12px #FF1E2D;opacity:0;transition:opacity .2s}
   #tech-jump.cover b{opacity:1;transition-delay:.35s}
 </style>
-<script id="tech-jump-script">
+<style id="tech-jump-fast">#tech-jump .door{transition-duration:.2s}#tech-jump .core g{transition:transform .25s cubic-bezier(.2,.9,.2,1.15),opacity .15s}#tech-jump.cover .hud{transition-delay:.05s}#tech-jump.cover b{opacity:1;transition:none;animation:tj-blink .4s steps(1) both}@keyframes tj-blink{0%{opacity:0}20%{opacity:1}40%{opacity:.15}60%{opacity:1}80%{opacity:.4}100%{opacity:1}}</style><script id="tech-jump-script">
 (function () {
   var box = document.createElement('div'), busy = false;
   box.id = 'tech-jump';
@@ -1920,10 +1920,10 @@
     box.classList.add('on');
     box.offsetWidth;
     box.classList.add('cover');
-    setTimeout(before, 500);
-    setTimeout(go, 950);
-    setTimeout(function () { box.classList.remove('cover'); }, 1650);
-    setTimeout(function () { box.classList.remove('on'); busy = false; }, 2100);
+    setTimeout(before, 250);
+    setTimeout(go, 500);
+    setTimeout(function () { box.classList.remove('cover'); }, 1000);
+    setTimeout(function () { box.classList.remove('on'); busy = false; }, 1300);
   };
   document.querySelectorAll('#quick-nav a').forEach(function (a) {
     var id = a.getAttribute('href');
