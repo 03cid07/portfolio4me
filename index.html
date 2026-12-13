@@ -1845,12 +1845,22 @@
   }
 </style>
 <style id="glitch-decay">
-  body::after{content:"";position:fixed;inset:0;z-index:9990;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px)}
+  body::after{content:"";position:fixed;inset:0;z-index:9990;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px);animation:gd-scan 8s infinite steps(1)}
+  body::before{content:"";position:fixed;inset:0;z-index:9991;pointer-events:none;opacity:0;background:rgba(255,46,136,.07);animation:gd-screen 7s infinite steps(1)}
   .hero h2{animation:gd-glitch 3.2s infinite steps(1)}
-  @keyframes gd-glitch{0%,88%,100%{transform:none}90%{transform:translate(-5px,1px) skewX(6deg)}93%{transform:translate(5px,-1px) skewX(-6deg)}}
+  .section-title h2,#header .sitename{animation:gd-flick 5s infinite steps(1)}
+  #header .navmenu a.active{animation:gd-flick 4s 1s infinite steps(1)}
+  .portfolio .portfolio-content:nth-child(3n){animation:gd-card 6s 1s infinite steps(1)}
+  .portfolio .portfolio-content:nth-child(5n){animation:gd-card 9s 3s infinite steps(1)}
+  .portfolio .portfolio-content:nth-child(7n){animation:gd-card 7s 5s infinite steps(1)}
   .portfolio .portfolio-content:hover{animation:gd-jitter .25s steps(2) 1}
+  @keyframes gd-glitch{0%,88%,100%{transform:none}90%{transform:translate(-5px,1px) skewX(6deg)}93%{transform:translate(5px,-1px) skewX(-6deg)}}
+  @keyframes gd-flick{0%,14%,24%,56%,100%{opacity:1}15%{opacity:.35}17%{opacity:1}19%{opacity:.55}21%{opacity:.2}22%{opacity:1}57%{opacity:.5}58%{opacity:1}}
+  @keyframes gd-card{0%,62%,70%,100%{opacity:1}63%{opacity:.3}65%{opacity:1}67%{opacity:.55}68%{opacity:.15}}
+  @keyframes gd-screen{0%,90%,94%,100%{opacity:0}91%{opacity:1}92%{opacity:0}93%{opacity:.6}}
+  @keyframes gd-scan{0%,47%,100%{background-position:0 0}48%{background-position:0 -2px}49%{background-position:0 2px}50%{background-position:0 0}}
   @keyframes gd-jitter{0%{transform:translateX(-3px)}50%{transform:translateX(3px)}100%{transform:none}}
-  @media(prefers-reduced-motion:reduce){.hero h2,.portfolio .portfolio-content:hover{animation:none}}
+  @media(prefers-reduced-motion:reduce){body::before,body::after,.hero h2,.section-title h2,#header .sitename,#header .navmenu a.active,.portfolio .portfolio-content{animation:none}}
 </style>
 </body>
 </html>
