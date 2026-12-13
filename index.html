@@ -1782,8 +1782,8 @@
     });
     if (!img) return;
     var item = img.closest('.isotope-item');
-    var all = img.closest('section').querySelector('.portfolio-filters li[data-filter="*"]');
-    if (all) all.click();
+    var term = Array.from(img.closest('section').querySelectorAll('.portfolio-filters li[data-filter^="."]')).find(function (li) { return item.matches(li.dataset.filter); });
+    if (term) { term.click(); term.parentNode.scrollTo({ left: term.offsetLeft - 16, behavior: 'smooth' }); }
     setTimeout(function () {
       item.scrollIntoView({ behavior: 'smooth', block: 'center' });
       item.classList.add('work-found');
