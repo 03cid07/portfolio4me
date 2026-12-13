@@ -2128,6 +2128,100 @@
   }, { threshold: [0, 0.2, 0.4] }).observe(hero);
 })();
 </script>
+<style id="hero-intro-style">
+  #boot-log{position:absolute;top:14px;left:16px;z-index:6;max-width:calc(100% - 170px);font:600 11px/1.7 'Orbitron',monospace;letter-spacing:.06em;color:#26D7E8;text-shadow:0 0 6px rgba(38,215,232,.8);text-transform:none;white-space:pre;overflow:hidden;pointer-events:none}
+  #boot-log b{color:#FF2E88;font-weight:900;text-shadow:0 0 6px rgba(255,46,136,.8)}
+  #boot-log.typing::after{content:"\2588";animation:hb-caret .5s steps(1) infinite}
+  #boot-log.done{opacity:0;transition:opacity .5s}
+  #boot-sweep{position:absolute;left:0;right:0;top:0;height:2px;z-index:5;opacity:0;pointer-events:none;background:linear-gradient(90deg,transparent,#26D7E8 20%,#FF2E88 80%,transparent);box-shadow:0 0 14px 4px rgba(38,215,232,.55)}
+  #hero.hb #boot-sweep{animation:hb-sweep .9s cubic-bezier(.5,0,.3,1) both}
+  #hero.hb .works-box{animation:hb-crt .7s cubic-bezier(.2,.8,.2,1) .15s both}
+  #hero.hb .works-where{animation:hb-flick .6s steps(1) .7s both}
+  #hero.hb .works-count{animation:hb-flick .6s steps(1) .85s both}
+  #hero.hb p{animation:hb-flick .6s steps(1) .95s both}
+  #hero.hb #get-started{animation:hb-flick .6s steps(1) 1.05s both}
+  @keyframes hb-caret{50%{opacity:0}}
+  @keyframes hb-sweep{0%{top:0;opacity:1}90%{opacity:1}100%{top:100%;opacity:0}}
+  @keyframes hb-crt{0%{opacity:0;transform:scale(1,.01);filter:brightness(4)}35%{opacity:1;transform:scale(1,.01);filter:brightness(3)}70%{transform:scale(1,1.05);filter:brightness(1.6)}100%{opacity:1;transform:none;filter:none}}
+  @keyframes hb-flick{0%{opacity:0}15%{opacity:1}30%{opacity:.1}45%{opacity:1}60%{opacity:.4}80%{opacity:1}100%{opacity:1}}
+  @media(max-width:576px){#boot-log{font-size:9px;max-width:calc(100% - 130px)}}
+  @media(prefers-reduced-motion:reduce){#boot-log,#boot-sweep{display:none}}
+</style>
+<script id="hero-intro">
+// coded intro every time the hero is entered: boot log, scan line, CRT power-on, name decode
+(function () {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var hero = document.getElementById('hero'), root = document.documentElement;
+  var h2 = hero.querySelector('h2'), name = h2.textContent.trim(), running = false;
+  var log = document.createElement('div'), sweep = document.createElement('div');
+  log.id = 'boot-log'; sweep.id = 'boot-sweep';
+  hero.append(sweep, log);
+
+  function decode(el, text, dur) {
+    var glyphs = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#$%&<>/|*+=', t0 = performance.now();
+    (function tick() {
+      var t = Math.min(1, (performance.now() - t0) / dur), shown = Math.floor(t * text.length), out = '';
+      for (var i = 0; i < text.length; i++) {
+        var c = text[i];
+        out += (i < shown || c === ' ' || c === '.') ? c : glyphs[Math.random() * glyphs.length | 0];
+      }
+      el.textContent = out;
+      if (t < 1) requestAnimationFrame(tick); else el.textContent = text;
+    })();
+  }
+
+  function type(lines, done) {
+    var out = [], li = 0, ci = 0;
+    log.className = 'typing';
+    (function step() {
+      if (li >= lines.length) { log.className = ''; return done(); }
+      var l = lines[li];
+      if (ci <= l[0].length) {
+        log.innerHTML = out.concat(['> ' + l[0].slice(0, ci)]).join('\n');
+        ci++; return setTimeout(step, 12);
+      }
+      out.push('> ' + l[0] + '<b>' + l[1] + '</b>');
+      log.innerHTML = out.join('\n');
+      li++; ci = 0; setTimeout(step, 90);
+    })();
+  }
+
+  function play() {
+    if (running) return;
+    running = true;
+    var n = hero.querySelectorAll('.works-track a').length || '--';
+    hero.classList.remove('hb'); void hero.offsetWidth; hero.classList.add('hb');
+    decode(h2, name, 900);
+    log.classList.remove('done');
+    type([
+      ['boot portfolio.exe ....... ', 'ok'],
+      ['mount /works [' + n + ' files] .. ', 'ok'],
+      ['decrypt identity ......... ', 'ok'],
+      ['signal ................... ', 'lost']
+    ], function () {
+      setTimeout(function () { log.classList.add('done'); }, 500);
+    });
+    setTimeout(function () { hero.classList.remove('hb'); h2.textContent = name; }, 2100);
+    setTimeout(function () { log.innerHTML = ''; running = false; }, 2900);
+  }
+  window.heroIntro = play;
+
+  // first visit: right after the loading screen goes away
+  (function ready() { if (document.getElementById('preloader')) return setTimeout(ready, 60); play(); })();
+
+  // coming back to the hero: wait for the tech-jump doors to open, then play
+  var was = root.classList.contains('locked');
+  new MutationObserver(function () {
+    var now = root.classList.contains('locked');
+    if (now && !was) (function wait(k) {
+      var tj = document.getElementById('tech-jump');
+      if (tj && tj.classList.contains('cover') && k < 40) return setTimeout(function () { wait(k + 1); }, 60);
+      play();
+    })(0);
+    was = now;
+  }).observe(root, { attributes: true, attributeFilter: ['class'] });
+})();
+</script>
 <script id="arrow-steps">
 // each tap on the arrow goes up one stop: this semester's top, the one before, Major, then hero
 addEventListener('click', function (e) {
