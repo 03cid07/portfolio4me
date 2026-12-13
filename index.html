@@ -1734,5 +1734,34 @@
     #hero .works-track a{width:89%;height:auto;aspect-ratio:1.618}
   }
 </style>
+<style id="hero-where-style">
+  #hero .works-where{width:fit-content;max-width:100%;margin:10px auto 0;padding:6px 14px;font-family:'Orbitron',sans-serif;font-size:12px;text-transform:uppercase;text-align:center;color:#fff;background:#0D0628;border-left:3px solid #FF2BD6;border-right:3px solid #22E6F2}
+  #hero .works-where:empty{display:none}
+</style>
+<script id="hero-where">
+(function () {
+  var count = document.querySelector('.works-count');
+  var label = document.createElement('div');
+  label.className = 'works-where';
+  count.parentNode.insertBefore(label, count);
+  var places = {};
+  document.querySelectorAll('.portfolio-content img').forEach(function (img) {
+    var src = img.getAttribute('src');
+    if (places[src]) return;
+    var section = img.closest('section'), item = img.closest('.isotope-item');
+    var text = Array.from(section.querySelectorAll('.section-title h1')).map(function (h) { return h.textContent.trim(); }).join(' - ');
+    section.querySelectorAll('.portfolio-filters li[data-filter^="."]').forEach(function (li) {
+      if (item && item.matches(li.dataset.filter)) text += ' | ' + li.textContent.trim();
+    });
+    places[src] = text;
+  });
+  function update() {
+    var slide = Array.from(document.querySelectorAll('.works-track a')).find(function (a) { return a.style.zIndex === '10'; });
+    if (slide) label.textContent = places[slide.getAttribute('href')] || '';
+  }
+  new MutationObserver(update).observe(count, { childList: true });
+  update();
+})();
+</script>
 </body>
 </html>
