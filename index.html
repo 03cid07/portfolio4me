@@ -2222,6 +2222,20 @@
   }).observe(root, { attributes: true, attributeFilter: ['class'] });
 })();
 </script>
+<script id="get-started-cover">
+// Get Started: close the doors first, unlock and jump while they are closed (no flash of the page underneath)
+(function () {
+  var gs = document.getElementById('get-started'), root = document.documentElement;
+  gs.addEventListener('click', function (e) {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    var tj = document.getElementById('tech-jump'), target = document.getElementById('testimonials');
+    function unlock() { root.classList.remove('locked'); }
+    if (tj && tj.classList.contains('on')) { unlock(); target.scrollIntoView({ behavior: 'instant' }); return; }
+    techJump('ENTER', unlock, target);
+  }, true);
+})();
+</script>
 <script id="arrow-steps">
 // each tap on the arrow goes up one stop: this semester's top, the one before, Major, then hero
 addEventListener('click', function (e) {
