@@ -2011,7 +2011,7 @@ addEventListener('click', function (e) {
 (function () {
   var down = document.getElementById('scroll-down');
   function atEnd() { return scrollY + innerHeight >= document.documentElement.scrollHeight - 80; }
-  function check() { down.classList.toggle('off', atEnd()); }
+  function inHero() { var h = document.getElementById('hero'); return h && h.getBoundingClientRect().bottom > innerHeight * 0.5; }  function check() { down.classList.toggle('off', atEnd() || inHero()); }
   addEventListener('scroll', check, { passive: true });
   down.addEventListener('click', function () {
     var stops = Array.from(document.querySelectorAll('#testimonials, section.portfolio'));
