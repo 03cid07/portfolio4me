@@ -1792,5 +1792,16 @@
   }, true);
 })();
 </script>
+<style id="quick-drop-cyber">
+  @media(max-width:768px){
+    body #quick-drop.open{width:260px;padding:16px 14px 8px;border:2px solid transparent;font-family:'Orbitron',sans-serif;
+      background:linear-gradient(135deg,transparent 12px,#FF2BD6 12px 15px,transparent 15px) top left/24px 24px no-repeat border-box,linear-gradient(315deg,transparent 12px,#22E6F2 12px 15px,transparent 15px) bottom right/24px 24px no-repeat border-box,linear-gradient(#0D0628,#0D0628) padding-box,linear-gradient(135deg,#FF2BD6,#7C3AED 55%,#22E6F2) border-box;
+      clip-path:polygon(18px 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%,0 18px);box-shadow:inset 0 0 24px rgba(124,58,237,.55)}
+    body #quick-drop p{margin:0 0 8px;padding-left:8px;border-left:3px solid #FF2BD6;font-size:11px;letter-spacing:.08em;text-transform:uppercase;text-shadow:2px 0 #FF2BD6,-2px 0 #22E6F2}
+    body #quick-drop div{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:14px}
+    body #quick-drop button{padding:9px 2px;font-family:inherit;font-size:10px;letter-spacing:.04em;white-space:nowrap;color:#22E6F2;background:rgba(34,230,242,.12);box-shadow:inset 0 -2px #22E6F2;clip-path:polygon(0 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%)}
+    body #quick-drop button:active{color:#fff;background:#FF2BD6;box-shadow:none}
+  }
+</style>
 </body>
 </html>
