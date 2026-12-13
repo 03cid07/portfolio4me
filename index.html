@@ -1644,18 +1644,60 @@
 </script>
 <!-- quick-nav -->
 <style>
-  #quick-nav{display:none}
+  #quick-nav,#quick-drop{display:none}
   @media(max-width:768px){
     #quick-nav{display:flex;flex-direction:column;gap:8px;position:fixed;right:15px;bottom:122px;z-index:9998;opacity:0;visibility:hidden;transition:.4s}
     #scroll-top.active ~ #quick-nav{opacity:1;visibility:visible}
     #quick-nav a{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;background:#FF2BD6;color:#fff;font-size:20px}
-    #header.header-show ~ #quick-nav,body.glightbox-open #quick-nav{display:none}
+    #quick-drop.open{display:block;position:fixed;right:67px;bottom:122px;z-index:9998;width:240px;max-height:65vh;overflow-y:auto;padding:12px;background:#0D0628;border:2px solid #22E6F2}
+    #quick-drop p{margin:6px 0;color:#fff;font-size:13px;font-weight:700}
+    #quick-drop div{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+    #quick-drop button{border:0;padding:7px 10px;background:#22E6F2;color:#05121A;font-size:12px;font-weight:700}
+    #header.header-show ~ #quick-nav,#header.header-show ~ #quick-drop,body.glightbox-open #quick-nav,body.glightbox-open #quick-drop{display:none}
   }
 </style>
 <nav id="quick-nav" aria-label="Quick navigation">
   <a href="#hero" aria-label="Home"><i class="bi bi-house"></i></a>
   <a href="#testimonials" aria-label="Instructor"><i class="bi bi-person-badge"></i></a>
-  <a href="#portfolio" aria-label="Portfolio"><i class="bi bi-images"></i></a>
+  <a href="#portfolio" aria-label="Portfolio" aria-expanded="false"><i class="bi bi-images"></i></a>
 </nav>
+<div id="quick-drop"></div>
+<script>
+(function () {
+  var drop = document.getElementById('quick-drop');
+  var icon = document.querySelector('#quick-nav a[href="#portfolio"]');
+  function show(open) {
+    drop.classList.toggle('open', open);
+    icon.setAttribute('aria-expanded', open);
+  }
+  document.querySelectorAll('.portfolio-filters').forEach(function (list) {
+    var section = list.closest('section');
+    var title = document.createElement('p');
+    title.textContent = Array.from(section.querySelectorAll('.section-title h1')).map(function (h) { return h.textContent.trim(); }).join(' - ');
+    var row = document.createElement('div');
+    list.querySelectorAll('li').forEach(function (li) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = li.textContent.trim().toUpperCase();
+      b.onclick = function () {
+        li.click();
+        show(false);
+        section.scrollIntoView({ behavior: 'smooth' });
+      };
+      row.appendChild(b);
+    });
+    drop.append(title, row);
+  });
+  document.addEventListener('click', function (e) {
+    if (icon.contains(e.target)) {
+      e.preventDefault();
+      show(!drop.classList.contains('open'));
+    } else if (!drop.contains(e.target)) {
+      show(false);
+    }
+  });
+})();
+</script>
+<!-- /quick-nav -->
 </body>
 </html>
