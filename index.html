@@ -1803,5 +1803,39 @@
     body #quick-drop button:active{color:#fff;background:#FF2BD6;box-shadow:none}
   }
 </style>
+<style id="quick-here-style">
+  body #quick-drop button.here{color:#fff;background:#FF2BD6;box-shadow:inset 0 -2px #fff}
+  body #quick-drop p.here{color:#22E6F2;border-left-color:#22E6F2}
+  body #quick-drop p.here::after{content:" - you are here";color:#FF2BD6;text-shadow:none}
+</style>
+<script id="quick-here">
+(function () {
+  var drop = document.getElementById('quick-drop');
+  function mark() {
+    if (!drop.classList.contains('open')) return;
+    drop.querySelectorAll('.here').forEach(function (el) { el.classList.remove('here'); });
+    var mid = innerHeight / 2, best = null, gap = innerHeight / 2;
+    document.querySelectorAll('.isotope-item').forEach(function (item) {
+      var r = item.getBoundingClientRect();
+      if (!r.height) return;
+      var d = r.top <= mid && r.bottom >= mid ? 0 : Math.min(Math.abs(r.top - mid), Math.abs(r.bottom - mid));
+      if (d < gap) { gap = d; best = item; }
+    });
+    if (!best) return;
+    var list = best.closest('section').querySelector('.portfolio-filters');
+    var n = Array.from(document.querySelectorAll('.portfolio-filters')).indexOf(list);
+    var t = Array.from(list.children).findIndex(function (li) { return li.dataset.filter !== '*' && best.matches(li.dataset.filter); });
+    drop.querySelectorAll('p')[n].classList.add('here');
+    if (t >= 0) drop.querySelectorAll('div')[n].children[t].classList.add('here');
+  }
+  var wasOpen = false;
+  new MutationObserver(function () {
+    var open = drop.classList.contains('open');
+    if (open && !wasOpen) mark();
+    wasOpen = open;
+  }).observe(drop, { attributes: true, attributeFilter: ['class'] });
+  addEventListener('scroll', mark, { passive: true });
+})();
+</script>
 </body>
 </html>
