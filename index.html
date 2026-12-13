@@ -2107,6 +2107,22 @@
   });
 })();
 </script>
+<script id="hero-relock">
+// coming back to the hero locks it again, until the front card or Get Started is tapped
+(function () {
+  var hero = document.getElementById('hero'), root = document.documentElement, left = false;
+  new IntersectionObserver(function (entries) {
+    var r = entries[entries.length - 1].intersectionRatio;
+    if (root.classList.contains('locked')) { left = false; return; }
+    if (r < 0.2) left = true;
+    else if (left && r >= 0.4) {
+      left = false;
+      root.classList.add('locked');
+      scrollTo({ top: 0, behavior: 'instant' });
+    }
+  }, { threshold: [0, 0.2, 0.4] }).observe(hero);
+})();
+</script>
 <script id="arrow-steps">
 // each tap on the arrow goes up one stop: this semester's top, the one before, Major, then hero
 addEventListener('click', function (e) {
