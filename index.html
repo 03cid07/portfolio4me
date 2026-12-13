@@ -1985,5 +1985,20 @@
   });
 })();
 </script>
+<script id="arrow-steps">
+// each tap on the arrow goes up one stop: this semester's top, the one before, Major, then hero
+addEventListener('click', function (e) {
+  if (!e.target.closest('#scroll-top')) return;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  var stops = Array.from(document.querySelectorAll('#testimonials, section.portfolio'));
+  var target = stops.reverse().find(function (s) { return s.getBoundingClientRect().top < -40; });
+  var label = 'HOME';
+  if (target) {
+    label = Array.from(target.querySelectorAll('.section-title h1')).map(function (h) { return h.textContent.trim(); }).join(' ').toUpperCase() || 'MAJOR';
+  }
+  techJump(label, function () {}, target || document.getElementById('hero'));
+}, true);
+</script>
 </body>
 </html>
