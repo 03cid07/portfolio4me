@@ -290,7 +290,7 @@
     .portfolio .portfolio-filters li::after{width:30px;font-size:9px;line-height:10px}
   }
 </style>
-<style id="arrow-above-netlify">@media(max-width:768px){#scroll-top.scroll-top.active{bottom:68px!important}}</style>
+<style id="arrow-above-netlify">@media all{#scroll-top.scroll-top.active{bottom:68px!important}}</style>
 </head>
 
 <body class="index-page">
@@ -1645,7 +1645,7 @@
 <!-- quick-nav -->
 <style>
   #quick-nav,#quick-drop{display:none}
-  @media(max-width:768px){
+  @media all{
     #quick-nav{display:flex;flex-direction:column;gap:8px;position:fixed;right:15px;bottom:122px;z-index:9998;opacity:0;visibility:hidden;transition:.4s}
     #scroll-top.active ~ #quick-nav{opacity:1;visibility:visible}
     #quick-nav a{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;background:#FF2BD6;color:#fff;font-size:20px}
@@ -1700,7 +1700,7 @@
 </script>
 <!-- /quick-nav -->
 <style id="quick-nav-cyber">
-  @media(max-width:768px){
+  @media all{
     #quick-nav{gap:10px;filter:drop-shadow(0 0 6px #FF2BD6)}
     #quick-nav a{position:relative;border-radius:0;background:linear-gradient(135deg,#FF2BD6,#7C3AED 55%,#22E6F2);color:#22E6F2;clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px)}
     #quick-nav a::before{content:"";position:absolute;inset:2px;background:#0D0628;clip-path:polygon(11px 0,100% 0,100% calc(100% - 11px),calc(100% - 11px) 100%,0 100%,0 11px)}
@@ -1793,7 +1793,7 @@
 })();
 </script>
 <style id="quick-drop-cyber">
-  @media(max-width:768px){
+  @media all{
     body #quick-drop.open{width:260px;padding:16px 14px 8px;border:2px solid transparent;font-family:'Orbitron',sans-serif;
       background:linear-gradient(135deg,transparent 12px,#FF2BD6 12px 15px,transparent 15px) top left/24px 24px no-repeat border-box,linear-gradient(315deg,transparent 12px,#22E6F2 12px 15px,transparent 15px) bottom right/24px 24px no-repeat border-box,linear-gradient(#0D0628,#0D0628) padding-box,linear-gradient(135deg,#FF2BD6,#7C3AED 55%,#22E6F2) border-box;
       clip-path:polygon(18px 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%,0 18px);box-shadow:inset 0 0 24px rgba(124,58,237,.55)}
@@ -1837,5 +1837,12 @@
   addEventListener('scroll', mark, { passive: true });
 })();
 </script>
+<style id="quick-desktop">
+  #quick-drop button{cursor:pointer}
+  @media(hover:hover){
+    #quick-nav a:hover{filter:brightness(1.5)}
+    body #quick-drop button:hover{color:#fff;background:#FF2BD6}
+  }
+</style>
 </body>
 </html>
