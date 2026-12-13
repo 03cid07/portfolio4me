@@ -2108,17 +2108,20 @@
 })();
 </script>
 <script id="hero-relock">
-// coming back to the hero locks it again, until the front card or Get Started is tapped
+// coming back to the hero locks it again (behind the tech-jump doors) until the front card or Get Started is tapped
 (function () {
-  var hero = document.getElementById('hero'), root = document.documentElement, left = false;
+  var hero = document.getElementById('hero'), root = document.documentElement, left = false, pending = false;
+  function lock() { root.classList.add('locked'); scrollTo({ top: 0, behavior: 'instant' }); }
   new IntersectionObserver(function (entries) {
-    var r = entries[entries.length - 1].intersectionRatio;
+    var r = entries[entries.length - 1].intersectionRatio, tj = document.getElementById('tech-jump');
     if (root.classList.contains('locked')) { left = false; return; }
     if (r < 0.2) left = true;
-    else if (left && r >= 0.4) {
+    else if (left && r >= 0.4 && !pending) {
       left = false;
-      root.classList.add('locked');
-      scrollTo({ top: 0, behavior: 'instant' });
+      if (tj && tj.classList.contains('on')) { lock(); return; }
+      pending = true;
+      techJump('HOME', lock, hero);
+      setTimeout(function () { pending = false; }, 1400);
     }
   }, { threshold: [0, 0.2, 0.4] }).observe(hero);
 })();
