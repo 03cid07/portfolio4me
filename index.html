@@ -1717,5 +1717,14 @@
     #header .header-toggle.bi-x::after{background:#22E6F2}
   }
 </style>
+<script id="menu-outside-close">
+  window.addEventListener('click', function (e) {
+    var header = document.getElementById('header');
+    if (!header.classList.contains('header-show') || header.contains(e.target)) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    document.querySelector('.header-toggle').click();
+  }, true);
+</script>
 </body>
 </html>
