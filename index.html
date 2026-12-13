@@ -1642,17 +1642,20 @@
   });
 })();
 </script>
-<!-- quick-menu -->
+<!-- quick-nav -->
 <style>
-  #quick-menu{display:none}
+  #quick-nav{display:none}
   @media(max-width:768px){
-    #quick-menu{display:flex;align-items:center;justify-content:center;position:fixed;right:15px;bottom:122px;z-index:99999;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:#FF2BD6;color:#fff;font-size:22px;opacity:0;visibility:hidden;transition:.4s}
-    #scroll-top.active ~ #quick-menu,#header.header-show ~ #quick-menu{opacity:1;visibility:visible}
-    #quick-menu .bi-x,#header.header-show ~ #quick-menu .bi-list{display:none}
-    #header.header-show ~ #quick-menu .bi-x{display:block}
-    body.glightbox-open #quick-menu{display:none}
+    #quick-nav{display:flex;flex-direction:column;gap:8px;position:fixed;right:15px;bottom:122px;z-index:9998;opacity:0;visibility:hidden;transition:.4s}
+    #scroll-top.active ~ #quick-nav{opacity:1;visibility:visible}
+    #quick-nav a{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;background:#FF2BD6;color:#fff;font-size:20px}
+    #header.header-show ~ #quick-nav,body.glightbox-open #quick-nav{display:none}
   }
 </style>
-<button id="quick-menu" type="button" aria-label="Menu" onclick="document.querySelector('.header-toggle').click()"><i class="bi bi-list"></i><i class="bi bi-x"></i></button>
+<nav id="quick-nav" aria-label="Quick navigation">
+  <a href="#hero" aria-label="Home"><i class="bi bi-house"></i></a>
+  <a href="#testimonials" aria-label="Instructor"><i class="bi bi-person-badge"></i></a>
+  <a href="#portfolio" aria-label="Portfolio"><i class="bi bi-images"></i></a>
+</nav>
 </body>
 </html>
