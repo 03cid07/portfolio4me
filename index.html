@@ -1874,24 +1874,41 @@
   @media(prefers-reduced-motion:reduce){body::before,body::after,.hero h2,.section-title h2,#header .sitename,#header .navmenu a.active,.portfolio .portfolio-content,.hero::after{animation:none}}
 </style>
 <style id="tech-jump-style">
-  #tech-jump{position:fixed;inset:0;z-index:9980;display:none;font-family:'Orbitron',sans-serif}
+  #tech-jump{position:fixed;inset:0;z-index:100000;display:none;overflow:hidden;font-family:'Orbitron',sans-serif}
   #tech-jump.on{display:block}
-  #tech-jump i{position:absolute;left:0;width:100%;height:12.6%;background:#0E0B12;border-bottom:2px solid #26D7E8;box-shadow:0 0 12px rgba(38,215,232,.6);transform:translateX(-102%);transition:transform .25s cubic-bezier(.7,0,.2,1)}
-  #tech-jump i:nth-child(even){transform:translateX(102%);border-color:#FF2E88;box-shadow:0 0 12px rgba(255,46,136,.6)}
-  #tech-jump.cover i{transform:none}
-  #tech-jump div{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:min(320px,80vw);text-align:center;padding:18px 16px;background:#0E0B12;border:1px solid #26D7E8;opacity:0;transition:opacity .15s}
-  #tech-jump.cover div{opacity:1;transition-delay:.2s}
-  #tech-jump b{display:block;color:#fff;font-size:22px;letter-spacing:.15em;text-shadow:3px 0 #FF2E88,-3px 0 #26D7E8}
-  #tech-jump span{display:block;height:10px;margin-top:16px;background:repeating-linear-gradient(90deg,#26D7E8 0 10px,transparent 10px 14px);clip-path:inset(0 100% 0 0)}
-  #tech-jump.cover span{clip-path:inset(0);transition:clip-path .6s steps(12) .2s}
+  #tech-jump svg{position:absolute;overflow:visible;fill:none;stroke:#FF1E2D;stroke-width:2}
+  #tech-jump .door{position:absolute;top:0;bottom:0;width:51%;background:repeating-linear-gradient(90deg,rgba(255,30,45,.07) 0 1px,transparent 1px 32px),repeating-linear-gradient(0deg,rgba(255,30,45,.07) 0 1px,transparent 1px 32px),#0B0204;transition:transform .35s cubic-bezier(.7,0,.2,1)}
+  #tech-jump .l{left:0;transform:translateX(-101%)}
+  #tech-jump .r{right:0;transform:translateX(101%)}
+  #tech-jump.cover .door{transform:none}
+  #tech-jump .core{top:50%;left:50%;width:min(92vw,78vh);height:min(92vw,78vh);transform:translate(-50%,-50%);filter:drop-shadow(0 0 6px #FF1E2D)}
+  #tech-jump .core g{transition:transform .4s cubic-bezier(.2,.9,.2,1.15) .15s,opacity .25s .15s;opacity:0}
+  #tech-jump .a{transform:translateX(-160px)}
+  #tech-jump .b{transform:translateX(160px)}
+  #tech-jump .c{transform:scale(2.2) rotate(90deg)}
+  #tech-jump.cover .core g{transform:none;opacity:1}
+  #tech-jump .hud{width:min(30vw,190px);opacity:0;transition:opacity .2s;stroke-width:1.5}
+  #tech-jump.cover .hud{opacity:.85;transition-delay:.3s}
+  #tech-jump b{position:absolute;left:0;right:0;top:calc(50% + min(46vw,39vh) + 8px);text-align:center;color:#fff;font-size:20px;letter-spacing:.3em;text-shadow:0 0 12px #FF1E2D;opacity:0;transition:opacity .2s}
+  #tech-jump.cover b{opacity:1;transition-delay:.35s}
 </style>
 <script id="tech-jump-script">
 (function () {
   var box = document.createElement('div'), busy = false;
   box.id = 'tech-jump';
-  var bars = '';
-  for (var n = 0; n < 8; n++) bars += '<i style="top:' + n * 12.5 + '%;transition-delay:' + n * 15 + 'ms"></i>';
-  box.innerHTML = bars + '<div><b></b><span></span></div>';
+  var core = '<svg class="core" viewBox="-200 -200 400 400">' +
+    '<g class="a"><path d="M-22 -150L-172 0L-22 150" stroke-width="16"/><path d="M-30 -118L-148 0L-30 118" stroke="#7A0C14" stroke-width="10"/><path d="M-200 0H-172M-44 -184L-200 -28M-44 184L-200 28"/></g>' +
+    '<g class="b"><path d="M22 -150L172 0L22 150" stroke-width="16"/><path d="M30 -118L148 0L30 118" stroke="#7A0C14" stroke-width="10"/><path d="M200 0H172M44 -184L200 -28M44 184L200 28"/></g>' +
+    '<g class="c"><path d="M0 -96L96 0L0 96L-96 0Z"/><path d="M0 -82L82 0L0 82L-82 0Z" stroke-dasharray="40 14"/><path d="M-48 0H-14M14 0H48M0 -48V-14M0 14V48"/><path fill="#fff" stroke="none" d="M0 -74l8 13h-16zM0 74l8 -13h-16zM-74 0l13 -8v16zM74 0l-13 -8v16z"/></g></svg>';
+  var huds = [
+    ['top:16px;left:16px', 'M0 0H90L102 12H190M0 22h14v14H0zM22 22h14v14H22zM44 22h14v14H44zM66 22h14v14H66zM0 50H120M0 60H84'],
+    ['top:16px;right:16px', 'M190 0H100L88 12H0M160 20a22 22 0 1 0 .1 0M160 30l11 20h-22zM30 34H120M60 46H120'],
+    ['bottom:16px;left:16px', 'M8 80V52M22 80V30M36 80V62M50 80V18M64 80V44M78 80V36M92 80V58M0 82H190M110 30H190M110 42H160'],
+    ['bottom:16px;right:16px', 'M0 70L30 46L55 62L86 24L112 50L142 34L190 58M0 82H190M130 0H190V20H130zM0 10H90M0 20H60']
+  ];
+  box.innerHTML = '<div class="door l"></div><div class="door r"></div>' + huds.map(function (h) {
+    return '<svg class="hud" style="' + h[0] + '" viewBox="0 0 190 84"><path d="' + h[1] + '"/></svg>';
+  }).join('') + core + '<b></b>';
   document.body.appendChild(box);
   window.techJump = function (label, before, target) {
     function go() { target.scrollIntoView({ behavior: 'instant' }); }
@@ -1902,10 +1919,10 @@
     box.classList.add('on');
     box.offsetWidth;
     box.classList.add('cover');
-    setTimeout(before, 400);
-    setTimeout(go, 850);
-    setTimeout(function () { box.classList.remove('cover'); }, 1000);
-    setTimeout(function () { box.classList.remove('on'); busy = false; }, 1400);
+    setTimeout(before, 500);
+    setTimeout(go, 950);
+    setTimeout(function () { box.classList.remove('cover'); }, 1300);
+    setTimeout(function () { box.classList.remove('on'); busy = false; }, 1750);
   };
   document.querySelectorAll('#quick-nav a').forEach(function (a) {
     var id = a.getAttribute('href');
