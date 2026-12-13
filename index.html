@@ -1783,6 +1783,11 @@
   #hero .works-where{width:fit-content;max-width:100%;margin:10px auto 0;padding:6px 14px;font-family:'Orbitron',sans-serif;font-size:12px;text-transform:uppercase;text-align:center;color:#fff;background:#0E0B12;border-left:3px solid #FF2E88;border-right:3px solid #26D7E8}
   #hero .works-where:empty{display:none}
 </style>
+<style id="hero-where-shape">
+  #hero .works-where{--c:16px;position:relative;isolation:isolate;padding:9px 34px;border:0;letter-spacing:.06em;line-height:1.3;text-shadow:0 0 8px rgba(38,215,232,.7);background:linear-gradient(90deg,#FF2E88,#3A2F4A 50%,#26D7E8);clip-path:polygon(var(--c) 0,calc(100% - var(--c)) 0,100% 50%,calc(100% - var(--c)) 100%,var(--c) 100%,0 50%)}
+  #hero .works-where::before{content:"";position:absolute;inset:2px;z-index:-1;background:linear-gradient(#FF2E88,#FF2E88) 14px 50%/3px 46% no-repeat,linear-gradient(#26D7E8,#26D7E8) calc(100% - 14px) 50%/3px 46% no-repeat,repeating-linear-gradient(90deg,rgba(38,215,232,.07) 0 1px,transparent 1px 12px),#0E0B12;box-shadow:inset 0 0 14px rgba(255,46,136,.35);clip-path:polygon(calc(var(--c) - 1px) 0,calc(100% - var(--c) + 1px) 0,100% 50%,calc(100% - var(--c) + 1px) 100%,calc(var(--c) - 1px) 100%,0 50%)}
+  @media(max-width:576px){#hero .works-where{--c:12px;padding:8px 26px;font-size:11px}#hero .works-where::before{background-position:10px 50%,calc(100% - 10px) 50%,0 0,0 0}}
+</style>
 <script id="hero-where">
 (function () {
   var count = document.querySelector('.works-count');
