@@ -1699,5 +1699,15 @@
 })();
 </script>
 <!-- /quick-nav -->
+<style id="quick-nav-cyber">
+  @media(max-width:768px){
+    #quick-nav{gap:10px;filter:drop-shadow(0 0 6px #FF2BD6)}
+    #quick-nav a{position:relative;border-radius:0;background:linear-gradient(135deg,#FF2BD6,#7C3AED 55%,#22E6F2);color:#22E6F2;clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px)}
+    #quick-nav a::before{content:"";position:absolute;inset:2px;background:#0D0628;clip-path:polygon(11px 0,100% 0,100% calc(100% - 11px),calc(100% - 11px) 100%,0 100%,0 11px)}
+    #quick-nav a i{position:relative;text-shadow:2px 0 #FF2BD6,0 0 8px #22E6F2}
+    #quick-nav a:active::before,#quick-nav a[aria-expanded="true"]::before{background:#22E6F2}
+    #quick-nav a:active i,#quick-nav a[aria-expanded="true"] i{color:#05121A;text-shadow:none}
+  }
+</style>
 </body>
 </html>
