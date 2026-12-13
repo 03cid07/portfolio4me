@@ -1763,5 +1763,34 @@
   update();
 })();
 </script>
+<style id="hero-goto-style">
+  .isotope-item.work-found{animation:work-flash .7s ease-in-out infinite alternate}
+  @keyframes work-flash{from{filter:drop-shadow(0 0 4px #22E6F2)}to{filter:drop-shadow(0 0 18px #22E6F2) drop-shadow(0 0 8px #fff) brightness(1.3)}}
+</style>
+<script id="hero-goto">
+(function () {
+  var track = document.querySelector('.works-track'), x = null, swiped = false;
+  track.addEventListener('pointerdown', function (e) { x = e.clientX; swiped = false; });
+  track.addEventListener('pointerup', function (e) { swiped = x !== null && Math.abs(e.clientX - x) > 6; });
+  track.addEventListener('click', function (e) {
+    var slide = e.target.closest('a');
+    if (!slide || slide.style.zIndex !== '10' || swiped) return;
+    e.preventDefault();
+    e.stopPropagation();
+    var img = Array.from(document.querySelectorAll('.portfolio-content img')).find(function (i) {
+      return i.getAttribute('src') === slide.getAttribute('href');
+    });
+    if (!img) return;
+    var item = img.closest('.isotope-item');
+    var all = img.closest('section').querySelector('.portfolio-filters li[data-filter="*"]');
+    if (all) all.click();
+    setTimeout(function () {
+      item.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      item.classList.add('work-found');
+      setTimeout(function () { item.classList.remove('work-found'); }, 3500);
+    }, 600);
+  }, true);
+})();
+</script>
 </body>
 </html>
