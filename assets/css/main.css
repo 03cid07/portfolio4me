@@ -1457,3 +1457,9 @@ section,
 .starter-section {
   display: block;
 }
+/* Mobile: keep scroll-top above Netlify badge */
+@media screen and (max-width: 768px) {
+  .scroll-top.active {
+    bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+  }
+}
