@@ -1709,5 +1709,13 @@
     #quick-nav a:active i,#quick-nav a[aria-expanded="true"] i{color:#05121A;text-shadow:none}
   }
 </style>
+<style id="burger-cyber">
+  @media(max-width:1199px){
+    #header .header-toggle{width:44px;height:44px;border-radius:0;background:linear-gradient(135deg,#FF2BD6,#7C3AED 55%,#22E6F2);color:#22E6F2;text-shadow:2px 0 #FF2BD6,0 0 8px #22E6F2;clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px)}
+    #header .header-toggle::after{content:"";position:absolute;inset:2px;z-index:-1;background:#0D0628;clip-path:polygon(11px 0,100% 0,100% calc(100% - 11px),calc(100% - 11px) 100%,0 100%,0 11px)}
+    #header .header-toggle.bi-x{color:#05121A;text-shadow:none}
+    #header .header-toggle.bi-x::after{background:#22E6F2}
+  }
+</style>
 </body>
 </html>
