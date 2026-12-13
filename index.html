@@ -1642,5 +1642,17 @@
   });
 })();
 </script>
+<!-- quick-menu -->
+<style>
+  #quick-menu{display:none}
+  @media(max-width:768px){
+    #quick-menu{display:flex;align-items:center;justify-content:center;position:fixed;right:15px;bottom:122px;z-index:99999;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:#FF2BD6;color:#fff;font-size:22px;opacity:0;visibility:hidden;transition:.4s}
+    #scroll-top.active ~ #quick-menu,#header.header-show ~ #quick-menu{opacity:1;visibility:visible}
+    #quick-menu .bi-x,#header.header-show ~ #quick-menu .bi-list{display:none}
+    #header.header-show ~ #quick-menu .bi-x{display:block}
+    body.glightbox-open #quick-menu{display:none}
+  }
+</style>
+<button id="quick-menu" type="button" aria-label="Menu" onclick="document.querySelector('.header-toggle').click()"><i class="bi bi-list"></i><i class="bi bi-x"></i></button>
 </body>
 </html>
