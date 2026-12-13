@@ -1941,7 +1941,8 @@
   #tech-jump b{position:absolute;left:0;right:0;top:calc(50% + min(46vw,34vh) + 4px);text-align:center;color:#fff;font-size:clamp(34px,8vmin,64px);font-weight:900;letter-spacing:.15em;text-shadow:0 0 12px #FF1E2D;opacity:0;transition:opacity .2s}
   #tech-jump.cover b{opacity:1;transition-delay:.35s}
 </style>
-<style id="tech-jump-fast">#tech-jump .door{transition-duration:.2s}#tech-jump .core g{transition:transform .25s cubic-bezier(.2,.9,.2,1.15),opacity .15s}#tech-jump.cover .hud{transition-delay:.05s}#tech-jump.cover b{opacity:1;transition:none;animation:tj-blink .4s steps(1) both}@keyframes tj-blink{0%{opacity:0}20%{opacity:1}40%{opacity:.15}60%{opacity:1}80%{opacity:.4}100%{opacity:1}}</style><script id="tech-jump-script">
+<style id="tech-jump-fast">#tech-jump .door{transition-duration:.2s}#tech-jump .core g{transition:transform .25s cubic-bezier(.2,.9,.2,1.15),opacity .15s}#tech-jump.cover .hud{transition-delay:.05s}#tech-jump.cover b{opacity:1;transition:none;animation:tj-blink .4s steps(1) both}@keyframes tj-blink{0%{opacity:0}20%{opacity:1}40%{opacity:.15}60%{opacity:1}80%{opacity:.4}100%{opacity:1}}</style><style id="tech-jump-blink">#tech-jump.cover b{animation:none;opacity:1;text-shadow:0 0 12px #FF1E2D,0 0 3px #000}#tech-jump.cover .core{animation:tj-core-blink .45s steps(1) infinite}#tech-jump.cover .hud{animation:tj-hud-blink .45s steps(1) infinite}@keyframes tj-core-blink{0%{opacity:1}30%{opacity:.15}50%{opacity:1}70%{opacity:.35}100%{opacity:1}}@keyframes tj-hud-blink{0%{opacity:.85}30%{opacity:.1}50%{opacity:.85}70%{opacity:.3}100%{opacity:.85}}</style>
+<script id="tech-jump-script">
 (function () {
   var box = document.createElement('div'), busy = false;
   box.id = 'tech-jump';
