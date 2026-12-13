@@ -1786,7 +1786,7 @@
     var term = Array.from(img.closest('section').querySelectorAll('.portfolio-filters li[data-filter^="."]')).find(function (li) { return item.matches(li.dataset.filter); });
     if (term) { term.click(); term.parentNode.scrollTo({ left: term.offsetLeft - 16, behavior: 'smooth' }); }
     setTimeout(function () {
-      item.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      techJump('ENTER', function () {}, { scrollIntoView: function () { item.scrollIntoView({ behavior: 'instant', block: 'center' }); } });
       item.classList.add('work-found');
       setTimeout(function () { item.classList.remove('work-found'); }, 3500);
     }, 600);
@@ -1956,5 +1956,34 @@
   #testimonials .testimonial-item.testimonial-item::after{width:45%!important;height:12px!important;top:3px!important;right:3px!important;background:var(--hud)!important;clip-path:polygon(16px 100%,0 0,100% 0,100% 100%)}
   #testimonials .testimonial-item h4::after{content:"";display:block;height:10px;width:70%;margin:16px auto 0;background:radial-gradient(circle 5px at 5px 50%,transparent 2px,var(--hud) 3px 4px,transparent 5px),linear-gradient(var(--hud),var(--hud)) 10px 50%/30% 2px no-repeat,var(--hatch) right/60% 100% no-repeat}
 </style>
+<style id="hero-lock-style">
+  html.locked,html.locked body{overflow:hidden}
+  html.locked #hero{height:100vh;height:100dvh;min-height:0;overflow-y:auto;overscroll-behavior:contain;justify-content:safe center}
+  html.locked #header,html.locked .header-toggle,html.locked #quick-nav,html.locked #scroll-top{display:none!important}
+</style>
+<script id="hero-lock">
+(function () {
+  var root = document.documentElement, track = document.querySelector('.works-track');
+  var startX = 0, swiped = false;
+  history.scrollRestoration = 'manual';
+  if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+  root.classList.add('locked');
+  scrollTo({ top: 0, behavior: 'instant' });
+  function unlock() { root.classList.remove('locked'); }
+  addEventListener('scroll', function () { if (root.classList.contains('locked') && scrollY) scrollTo({ top: 0, behavior: 'instant' }); });
+  track.addEventListener('pointerdown', function (e) { startX = e.clientX; swiped = false; });
+  track.addEventListener('pointerup', function (e) { swiped = Math.abs(e.clientX - startX) > 6; });
+  // only the front card unlocks, side cards and swipes just browse
+  addEventListener('click', function (e) {
+    var card = e.target.closest('.works-track a');
+    if (card && card.style.zIndex === '10' && !swiped) unlock();
+  }, true);
+  document.getElementById('get-started').addEventListener('click', function (e) {
+    e.preventDefault();
+    unlock();
+    techJump('ENTER', function () {}, document.getElementById('testimonials'));
+  });
+})();
+</script>
 </body>
 </html>
