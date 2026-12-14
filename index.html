@@ -1996,10 +1996,10 @@
     var term = Array.from(img.closest('section').querySelectorAll('.portfolio-filters li[data-filter^="."]')).find(function (li) { return item.matches(li.dataset.filter); });
     if (term) { term.click(); term.parentNode.scrollTo({ left: term.offsetLeft - 16, behavior: 'smooth' }); }
     setTimeout(function () {
-      techJump('ENTER', function () {}, { scrollIntoView: function () { item.scrollIntoView({ behavior: 'instant', block: 'center' }); } });
+      techJump('ENTER', function () { document.documentElement.classList.remove('locked'); }, { scrollIntoView: function () { item.scrollIntoView({ behavior: 'instant', block: 'center' }); } });
       item.classList.add('work-found');
       setTimeout(function () { item.classList.remove('work-found'); }, 3500);
-    }, 600);
+    }, 0);
   }, true);
 })();
 </script>
@@ -2262,7 +2262,7 @@
   // only the front card unlocks, side cards and swipes just browse
   addEventListener('click', function (e) {
     var card = e.target.closest('.works-track a');
-    if (card && card.style.zIndex === '10' && !swiped) unlock();
+    /* unlock now happens behind the doors (hero-goto) */
   }, true);
   document.getElementById('get-started').addEventListener('click', function (e) {
     e.preventDefault();
@@ -2540,6 +2540,35 @@ html.clean body:not(.glightbox-open) #hero.hero.hero::after{
 @media(hover:hover){.portfolio .portfolio-content:has(video):hover::before{opacity:1}}
 .portfolio .portfolio-content.show-info:has(video)::before{opacity:1}
 </style>
+<script id="tj-wait-doors">
+(function () {
+  var box = document.getElementById('tech-jump'), busy = false;
+  if (!box) return;
+  window.techJump = function (label, before, target) {
+    function go() { target.scrollIntoView({ behavior: 'instant' }); }
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { before(); setTimeout(go, 450); return; }
+    if (busy) return;
+    busy = true;
+    box.querySelector('b').textContent = label;
+    box.classList.add('on');
+    box.offsetWidth;
+    box.classList.add('cover');
+    var door = box.querySelector('.door.l'), done = false;
+    function covered() {
+      if (done) return;
+      done = true;
+      door.removeEventListener('transitionend', onEnd);
+      before();
+      setTimeout(go, 250);
+      setTimeout(function () { box.classList.remove('cover'); }, 750);
+      setTimeout(function () { box.classList.remove('on'); busy = false; }, 1050);
+    }
+    function onEnd(e) { if (e.propertyName === 'transform') covered(); }
+    door.addEventListener('transitionend', onEnd);
+    setTimeout(covered, 700);
+  };
+})();
+</script>
 <style id="boot-space">#boot-log{top:60px!important}</style>
 <style id="uncorrupt-place">@media(min-width:1200px){#uncorrupt{left:316px}html.locked #uncorrupt{left:12px}}#header.header-show ~ #uncorrupt{display:none}@media(max-width:768px){#uncorrupt{top:8px;left:8px;padding:5px 9px;font-size:10px;letter-spacing:.08em}#boot-log{top:46px!important;left:8px!important}}</style>
 <style id="stable-where">html.clean body:not(.glightbox-open) #hero.hero::after{display:block!important;content:attr(data-badge)!important;animation:none!important}</style>
