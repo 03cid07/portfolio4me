@@ -2230,6 +2230,14 @@ html body #preloader.stable{background:radial-gradient(ellipse at 50% 42%,rgba(3
   #tech-jump.cover b{opacity:1;transition-delay:.35s}
 </style>
 <style id="tech-jump-fast">#tech-jump .door{transition-duration:.2s}#tech-jump .core g{transition:transform .25s cubic-bezier(.2,.9,.2,1.15),opacity .15s}#tech-jump.cover .hud{transition-delay:.05s}#tech-jump.cover b{opacity:1;transition:none;animation:tj-blink .4s steps(1) both}@keyframes tj-blink{0%{opacity:0}20%{opacity:1}40%{opacity:.15}60%{opacity:1}80%{opacity:.4}100%{opacity:1}}</style><style id="tech-jump-blink">#tech-jump.cover b{animation:none;opacity:1;text-shadow:0 0 12px #FF1E2D,0 0 3px #000}#tech-jump.cover .core{animation:tj-core-blink .45s steps(1) infinite}#tech-jump.cover .hud{animation:tj-hud-blink .45s steps(1) infinite}@keyframes tj-core-blink{0%{opacity:1}30%{opacity:.15}50%{opacity:1}70%{opacity:.35}100%{opacity:1}}@keyframes tj-hud-blink{0%{opacity:.85}30%{opacity:.1}50%{opacity:.85}70%{opacity:.3}100%{opacity:.85}}</style>
+<style id="tj-stable">
+html.clean #tech-jump svg{stroke:#26D7E8}
+html.clean #tech-jump .door{background:repeating-linear-gradient(90deg,rgba(38,215,232,.06) 0 1px,transparent 1px 32px),repeating-linear-gradient(0deg,rgba(38,215,232,.06) 0 1px,transparent 1px 32px),#05121A}
+html.clean #tech-jump .core{filter:drop-shadow(0 0 6px rgba(38,215,232,.6))}
+html.clean #tech-jump .core [stroke="#7A0C14"]{stroke:#0F6E78}
+html.clean #tech-jump.cover .core,html.clean #tech-jump.cover .hud{animation:none}
+html.clean #tech-jump.cover b{animation:none;opacity:1;text-shadow:0 0 12px rgba(38,215,232,.7)}
+</style>
 <style id="no-aos">[data-aos],[data-aos].aos-init,[data-aos].aos-animate{opacity:1!important;transform:none!important;transition:none!important;transition-delay:0s!important;pointer-events:auto!important}</style>
 <script id="tech-jump-script">
 (function () {
