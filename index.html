@@ -2698,5 +2698,30 @@ html.clean body:not(.glightbox-open) #hero.hero.hero::after{
   }).observe(hero, { attributes: true, attributeFilter: ['data-badge'] });
 })();
 </script>
+<style>@media (hover:none){*{-webkit-tap-highlight-color:transparent}}</style>
+<script id="no-touch-hover">
+// touch screens keep :hover stuck after a tap, so remove hover styles there
+(function () {
+  if (!matchMedia('(hover: none)').matches) return;
+  function clean(list, parent) {
+    for (var i = list.length - 1; i >= 0; i--) {
+      var rule = list[i];
+      if (rule.selectorText && rule.selectorText.indexOf(':hover') > -1) {
+        var keep = rule.selectorText.split(/,(?![^(]*\))/).filter(function (x) { return x.indexOf(':hover') < 0; });
+        if (!keep.length) { parent.deleteRule(i); continue; }
+        rule.selectorText = keep.join(',');
+      }
+      if (rule.cssRules && rule.cssRules.length) clean(rule.cssRules, rule);
+    }
+  }
+  function run() {
+    Array.prototype.forEach.call(document.styleSheets, function (sheet) {
+      try { clean(sheet.cssRules, sheet); } catch (e) {}
+    });
+  }
+  run();
+  addEventListener('load', run);
+})();
+</script>
 </body>
 </html>
