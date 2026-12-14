@@ -2306,11 +2306,11 @@
       var l = lines[li];
       if (ci <= l[0].length) {
         log.innerHTML = out.concat(['> ' + l[0].slice(0, ci)]).join('\n');
-        ci++; return setTimeout(step, 25);
+        ci++; return setTimeout(step, 12);
       }
       out.push('> ' + l[0] + '<b>' + l[1] + '</b>');
       log.innerHTML = out.join('\n');
-      li++; ci = 0; setTimeout(step, 300);
+      li++; ci = 0; setTimeout(step, 90);
     })();
   }
 
@@ -2333,8 +2333,8 @@
       ['scan memory sectors ...... ', 'corrupted'],
       ['signal ................... ', 'lost']
     ], function () {
-      setTimeout(function () { log.classList.add('done'); }, 1800);
-      setTimeout(function () { log.innerHTML = ''; running = false; }, 2400);
+      setTimeout(function () { log.classList.add('done'); }, 6000);
+      setTimeout(function () { log.innerHTML = ''; running = false; }, 6600);
     });
     setTimeout(function () { hero.classList.remove('hb'); h2.textContent = name; }, 2100);
   }
