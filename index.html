@@ -1788,11 +1788,13 @@ html body #preloader.stable{background:radial-gradient(ellipse at 50% 42%,rgba(3
   window.addEventListener('load', scan);
 
   var img = document.createElement('span'); img.className = 'dk-img'; pre.querySelector('.dk-meta').insertBefore(img, st);
-  var lt = setInterval(function () {
+  function addLine() {
     if (li >= lines.length) { clearInterval(lt); return; }
     var p = document.createElement('p'); p.textContent = lines[li++]; log.appendChild(p);
     while (log.children.length > 5) log.removeChild(log.firstChild);
-  }, 380);
+  }
+  addLine();
+  var lt = setInterval(addLine, 180);
   function close() {
     if (closing) return;
     closing = true; clearInterval(lt);
