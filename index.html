@@ -2414,13 +2414,13 @@ addEventListener('click', function (e) {
   html.clean .hero h2,html.clean .section-title h2,html.clean #header .sitename,html.clean #header .navmenu a.active,
   html.clean .portfolio .portfolio-item .portfolio-content{animation:none!important}
 </style>
-<button id="uncorrupt" type="button">UNCORRUPT</button>
+<button id="uncorrupt" type="button">PATCH</button>
 <script>
 (function () {
   var root = document.documentElement, btn = document.getElementById('uncorrupt');
   function set(on) {
     root.classList.toggle('clean', on);
-    btn.textContent = on ? 'CORRUPT' : 'UNCORRUPT';
+    btn.textContent = on ? 'CORRUPT' : 'PATCH';
   }
   try { set(localStorage.getItem('clean') === '1'); } catch (e) {}
   btn.addEventListener('click', function (e) {
