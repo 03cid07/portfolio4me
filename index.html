@@ -1736,7 +1736,7 @@
   var count = document.querySelector('.works-count'), seen = {}, sems = [], keys = [], s = 0, i = 0, paused = false, moved = false;
   var X = [0, 62, 104, 130], S = [1, .8, .64, .5], O = [1, .7, .35, 0];
   var st = document.createElement('style');
-  st.textContent = '#hero .works-box{overflow:visible;clip-path:inset(-170px 0 -170px 0)}#hero h2,#hero p,#hero #get-started,#hero .works-count{position:relative;z-index:1}';
+  st.textContent = '#hero .works-box{overflow:visible;clip-path:inset(-170px 0 -170px 0)}#hero h2,#hero p,#hero #get-started,#hero .works-count{position:relative;z-index:1}@media(max-width:768px){#hero .works-box .works-track a{width:76%}#hero .works-box.works-box{margin-bottom:60px}}';
   document.head.appendChild(st);
   document.querySelectorAll('.portfolio-content img, .portfolio-content video').forEach(function (img) {
     var src = img.getAttribute('src');
@@ -1755,9 +1755,9 @@
     };
     a.appendChild(pic); track.appendChild(a); sems[g].push(a);
   });
-  var RS = .6, RY = .56;
+  var RS = .6, RY = .56, MOB = matchMedia('(max-width:768px)');
   function layout() {
-    var n = sems.length, H = 0, prev = n > 2 ? (s - 1 + n) % n : -1, next = (s + 1) % n;
+    var rs = MOB.matches ? .68 : RS, ry = MOB.matches ? .7 : RY, bl = MOB.matches ? 2 : 3, br = MOB.matches ? .65 : .55; var n = sems.length, H = 0, prev = n > 2 ? (s - 1 + n) % n : -1, next = (s + 1) % n;
     [s, next, prev].forEach(function (g) {
       if (g < 0) return;
       var list = sems[g], len = list.length, main = g === s, base = main ? i : 0;
@@ -1770,10 +1770,10 @@
         if (!pic.getAttribute('src')) pic.src = pic.dataset.src;
         var sign = d < 0 ? -1 : 1, row = main ? 0 : (g === next ? 1 : -1), op = O[k] * (main ? 1 : .85);
         a.style.display = 'block';
-        a.style.transform = 'translateX(' + (-50 + sign * X[k]) + '%) translateY(' + (row * RY * H) + 'px) scale(' + (S[k] * (main ? 1 : RS)) + ')';
+        a.style.transform = 'translateX(' + (-50 + sign * X[k]) + '%) translateY(' + (row * ry * H) + 'px) scale(' + (S[k] * (main ? 1 : rs)) + ')';
         a.style.opacity = op;
         a.style.zIndex = main ? 10 - k : 5 - k;
-        a.style.filter = main ? 'blur(0px) brightness(' + (k ? .55 : 1) + ')' : 'blur(3px) brightness(.55)';
+        a.style.filter = main ? 'blur(0px) brightness(' + (k ? .55 : 1) + ')' : 'blur(' + bl + 'px) brightness(' + br + ')';
         a.style.pointerEvents = main ? (k > 2 ? 'none' : 'auto') : (k === 0 ? 'auto' : 'none');
         if (!was && a.animate) a.animate([{ opacity: 0 }, { opacity: op }], 300);
       });
