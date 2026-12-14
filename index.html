@@ -2453,13 +2453,13 @@ addEventListener('click', function (e) {
   html.clean .hero h2,html.clean .section-title h2,html.clean #header .sitename,html.clean #header .navmenu a.active,
   html.clean .portfolio .portfolio-item .portfolio-content{animation:none!important}
 </style>
-<button id="uncorrupt" type="button">STABILIZE</button>
+<button id="uncorrupt" type="button">SIGNAL: CORRUPT</button>
 <script>
 (function () {
   var root = document.documentElement, btn = document.getElementById('uncorrupt');
   function set(on) {
     root.classList.toggle('clean', on);
-    btn.textContent = on ? 'DESTABILIZE' : 'STABILIZE';
+    btn.textContent = on ? 'SIGNAL: STABLE' : 'SIGNAL: CORRUPT';
   }
   try { set(localStorage.getItem('clean') === '1'); } catch (e) {}
   btn.addEventListener('click', function (e) {
@@ -2512,6 +2512,17 @@ addEventListener('click', function (e) {
 </script>
 <style id="stable-blue">@media(hover:none){#uncorrupt:hover{background:#0E0B12;border-color:#26D7E8;color:#26D7E8}}html.clean #uncorrupt,html.clean #uncorrupt:hover,html.clean #uncorrupt:focus,html.clean #uncorrupt:active{background:#0E0B12;border-color:#26D7E8;color:#26D7E8;box-shadow:0 0 8px rgba(38,215,232,.6);outline:0}</style>
 <style id="unstable-pink">html:not(.clean) #uncorrupt{border-color:#FF2E88;color:#FF2E88;box-shadow:0 0 8px rgba(255,46,136,.6)}html:not(.clean) #uncorrupt:hover{background:#FF2E88;border-color:#FF2E88;color:#05121A}@media(hover:none){html:not(.clean) #uncorrupt:hover{background:#0E0B12;border-color:#FF2E88;color:#FF2E88}}</style>
+<style id="signal-btn">
+html body #uncorrupt{--c:#FF2E88;display:inline-flex!important;align-items:center;gap:7px;height:30px!important;box-sizing:border-box;padding:0 16px 0 12px!important;border:0!important;border-radius:0;background:var(--c)!important;color:var(--c)!important;box-shadow:none!important;outline:0;font:700 11px 'Orbitron',monospace!important;letter-spacing:.1em!important;text-transform:uppercase;white-space:nowrap;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
+html.clean body #uncorrupt{--c:#26D7E8}
+html body #uncorrupt::before{content:"";flex:none;width:7px;height:7px;background:var(--c);animation:sig-blink 1s steps(1) infinite}
+html.clean body #uncorrupt::before{animation:none}
+html body #uncorrupt::after{content:"";position:absolute;inset:2px;z-index:-1;background:#0E0B12;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+@media(hover:hover){html body #uncorrupt:hover::after{background:var(--c)}html body #uncorrupt:hover{color:#05121A!important}html body #uncorrupt:hover::before{background:#05121A;animation:none}}
+@media(max-width:576px){html body #uncorrupt{padding:0 12px 0 10px!important;font-size:10px!important;letter-spacing:.06em!important;gap:6px}}
+@keyframes sig-blink{50%{opacity:.2}}
+@media(prefers-reduced-motion:reduce){html body #uncorrupt::before{animation:none}}
+</style>
 <style id="boot-space">#boot-log{top:60px!important}</style>
 <style id="uncorrupt-place">@media(min-width:1200px){#uncorrupt{left:316px}html.locked #uncorrupt{left:12px}}#header.header-show ~ #uncorrupt{display:none}@media(max-width:768px){#uncorrupt{top:8px;left:8px;padding:5px 9px;font-size:10px;letter-spacing:.08em}#boot-log{top:46px!important;left:8px!important}}</style>
 <style id="stable-where">html.clean body:not(.glightbox-open) #hero.hero::after{display:block!important;content:attr(data-badge)!important;animation:none!important}</style>
