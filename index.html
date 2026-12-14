@@ -1730,67 +1730,84 @@
     });
   </script>
 
-<script>
+<script id="sem-carousel">
 (function () {
   var box = document.querySelector('.works-box'), track = box.querySelector('.works-track');
-  var count = document.querySelector('.works-count'), seen = {}, i = 0, paused = false, moved = false, slides = [];
+  var count = document.querySelector('.works-count'), seen = {}, sems = [], keys = [], s = 0, i = 0, paused = false, moved = false;
   var X = [0, 62, 104, 130], S = [1, .8, .64, .5], O = [1, .7, .35, 0];
   document.querySelectorAll('.portfolio-content img, .portfolio-content video').forEach(function (img) {
     var src = img.getAttribute('src');
     if (seen[src]) return;
     seen[src] = true;
+    var key = img.closest('section'), g = keys.indexOf(key);
+    if (g < 0) { g = keys.push(key) - 1; sems.push([]); }
     var a = document.createElement('a'), pic = document.createElement(img.tagName.toLowerCase()), title = img.parentNode.querySelector('h4');
-    var idx = slides.length;
+    var idx = sems[g].length;
     a.href = src; a.target = '_blank';
     pic.dataset.src = src; if (pic.tagName === 'VIDEO') { pic.muted = pic.loop = pic.autoplay = pic.playsInline = true; } pic.alt = title ? title.textContent : 'My work';
     a.draggable = false; pic.draggable = false;
-    a.onclick = function (e) { if (moved) { e.preventDefault(); return; } if (idx !== i) { e.preventDefault(); show(idx); } };
-    a.appendChild(pic); track.appendChild(a); slides.push(a);
+    a.onclick = function (e) { if (idx !== i) { e.preventDefault(); show(idx); } };
+    a.appendChild(pic); track.appendChild(a); sems[g].push(a);
   });
-  var total = slides.length;
   function layout() {
-    slides.forEach(function (a, idx) {
-      var d = idx - i;
-      if (d > total / 2) d -= total;
-      if (d < -total / 2) d += total;
-      var n = Math.abs(d), pic = a.firstChild;
-      if (n > 3) { a.style.display = 'none'; return; }
-      if (!pic.getAttribute('src')) pic.src = pic.dataset.src;
-      var sign = d < 0 ? -1 : 1;
-      a.style.display = 'block';
-      a.style.transform = 'translateX(' + (-50 + sign * X[n]) + '%) scale(' + S[n] + ')';
-      a.style.opacity = O[n];
-      a.style.zIndex = 10 - n;
-      a.style.filter = n ? 'brightness(.55)' : 'none';
-      a.style.pointerEvents = n > 2 ? 'none' : 'auto';
+    var total = sems[s].length;
+    sems.forEach(function (list, g) {
+      list.forEach(function (a, idx) {
+        var d = idx - i;
+        if (d > total / 2) d -= total;
+        if (d < -total / 2) d += total;
+        var n = Math.abs(d), pic = a.firstChild;
+        if (g !== s || n > 3) { a.style.display = 'none'; a.style.zIndex = ''; return; }
+        if (!pic.getAttribute('src')) pic.src = pic.dataset.src;
+        var sign = d < 0 ? -1 : 1;
+        a.style.display = 'block';
+        a.style.transform = 'translateX(' + (-50 + sign * X[n]) + '%) scale(' + S[n] + ')';
+        a.style.opacity = O[n];
+        a.style.zIndex = 10 - n;
+        a.style.filter = n ? 'brightness(.55)' : 'none';
+        a.style.pointerEvents = n > 2 ? 'none' : 'auto';
+      });
     });
-    count.textContent = (i + 1) + ' / ' + total;
+    count.textContent = (i + 1) + ' / ' + total + '  \u2195 semester';
   }
-  function show(n) { i = (n + total) % total; layout(); }
+  function show(n) { var total = sems[s].length; i = (n + total) % total; layout(); }
+  function sem(step) {
+    s = (s + step + sems.length) % sems.length; i = 0; layout();
+    if (track.animate) track.animate([{ translate: '0 ' + (step * 60) + 'px', opacity: 0 }, { translate: '0 0', opacity: 1 }], 250);
+  }
   box.onmouseenter = function () { paused = true; };
   box.onmouseleave = function () { paused = false; };
-  var x0 = null;
+  var x0 = null, y0 = null;
   box.addEventListener('pointerdown', function (e) {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
-    x0 = e.clientX; moved = false; paused = true; box.classList.add('dragging');
+    x0 = e.clientX; y0 = e.clientY; moved = false; paused = true; box.classList.add('dragging');
   });
-  function end(e) {
+  function cancel() { x0 = null; paused = false; box.classList.remove('dragging'); }
+  window.addEventListener('pointerup', function (e) {
     if (x0 === null) return;
-    var dx = e.clientX - x0;
-    if (Math.abs(dx) > 40) { moved = true; show(i + (dx < 0 ? 1 : -1)); }
-    else if (Math.abs(dx) > 6) moved = true;
-    x0 = null; box.classList.remove('dragging');
-  }
-  window.addEventListener('pointerup', end);
-  window.addEventListener('pointercancel', function () { x0 = null; box.classList.remove('dragging'); });
+    var dx = e.clientX - x0, dy = e.clientY - y0;
+    moved = Math.abs(dx) > 6 || Math.abs(dy) > 6;
+    if (Math.abs(dx) > 40 && Math.abs(dx) >= Math.abs(dy)) show(i + (dx < 0 ? 1 : -1));
+    else if (Math.abs(dy) > 40) sem(dy < 0 ? 1 : -1);
+    cancel();
+    if (e.pointerType === 'mouse') paused = true;
+  });
+  window.addEventListener('pointercancel', cancel);
+  // a swipe must not count as a click on the card
+  window.addEventListener('click', function (e) {
+    if (moved && box.contains(e.target)) { moved = false; e.preventDefault(); e.stopImmediatePropagation(); }
+  }, true);
   var wheelAt = 0;
   box.addEventListener('wheel', function (e) {
-    if (Math.abs(e.deltaX) > Math.abs(e.deltaY) && Math.abs(e.deltaX) > 20) {
-      e.preventDefault();
-      var now = Date.now();
-      if (now - wheelAt > 450) { wheelAt = now; show(i + (e.deltaX > 0 ? 1 : -1)); }
-    }
+    var side = Math.abs(e.deltaX) > Math.abs(e.deltaY), d = side ? e.deltaX : e.deltaY;
+    if (!side && !document.documentElement.classList.contains('locked')) return;
+    e.preventDefault();
+    var now = Date.now();
+    if (Math.abs(d) > 20 && now - wheelAt > 450) { wheelAt = now; if (side) show(i + (d > 0 ? 1 : -1)); else sem(d > 0 ? 1 : -1); }
   }, { passive: false });
+  var css = document.createElement('style');
+  css.textContent = 'html.locked #hero .works-box{touch-action:none}';
+  document.head.appendChild(css);
   layout();
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     setInterval(function () { if (!paused) show(i + 1); }, 3500);
