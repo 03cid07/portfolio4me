@@ -1768,7 +1768,30 @@
         a.style.pointerEvents = n > 2 ? 'none' : 'auto';
       });
     });
-    count.textContent = (i + 1) + ' / ' + total + '  \u2195 semester';
+    count.textContent = (i + 1) + ' / ' + total + '  \u2195 semester'; peek();
+  }
+  var peekEl, peekImg, peekText;
+  function peek() {
+    if (sems.length < 2) return;
+    if (!peekEl) {
+      var css = document.createElement('style');
+      css.textContent = '#hero .works-track{z-index:1;margin-top:32px;height:calc(100% - 32px);pointer-events:none}' +
+        '#sem-peek{position:absolute;top:0;left:50%;translate:-50% 0;height:64px;cursor:pointer;border:2px solid #26D7E8;background:#0E0B12;box-shadow:0 0 14px rgba(38,215,232,.6);clip-path:polygon(14px 0,100% 0,100% 100%,0 100%,0 14px)}' +
+        '#hero #sem-peek img{position:static;z-index:auto;display:block;width:100%;height:100%;object-fit:cover;filter:blur(3px) brightness(.6)}' +
+        '#sem-peek span{position:absolute;left:0;right:0;top:9px;z-index:2;text-align:center;white-space:nowrap;font:700 10px Orbitron,monospace;letter-spacing:.15em;color:#fff;text-shadow:0 0 6px #000,0 0 6px #FF2E88}';
+      document.head.appendChild(css);
+      peekEl = document.createElement('div'); peekImg = document.createElement('img'); peekText = document.createElement('span');
+      peekEl.id = 'sem-peek'; peekImg.alt = ''; peekImg.draggable = false;
+      peekEl.append(peekImg, peekText); box.insertBefore(peekEl, track);
+      peekEl.onclick = function () { sem(1); };
+      window.addEventListener('resize', peek);
+    }
+    var next = (s + 1) % sems.length;
+    var still = sems[next].map(function (a) { return a.firstChild; }).filter(function (p) { return p.tagName === 'IMG'; })[0];
+    if (still) peekImg.src = still.dataset.src;
+    peekImg.style.visibility = still ? 'visible' : 'hidden';
+    peekText.textContent = '\u25B2 ' + Array.from(keys[next].querySelectorAll('.section-title h1')).map(function (x) { return x.textContent.trim(); }).join(' - ').toUpperCase().replace('FIRST SEMESTER', '1ST SEM').replace('SECOND SEMESTER', '2ND SEM');
+    peekEl.style.width = (sems[s][i].offsetWidth * 0.82) + 'px';
   }
   function show(n) { var total = sems[s].length; i = (n + total) % total; layout(); }
   function sem(step) {
