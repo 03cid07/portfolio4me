@@ -1732,11 +1732,37 @@ html body #preloader{display:flex!important;align-items:center;justify-content:c
 (function () {
   var pre = document.getElementById('preloader');
   if (!pre) return;
-  var t0 = performance.now(), MIN = 2300;
+  var t0 = performance.now(), MIN = 1200;
   var bar = pre.querySelector('.dk-bar i'), pct = pre.querySelector('.dk-pct'), st = pre.querySelector('.dk-state'), log = pre.querySelector('.dk-log');
   var lines = ['> waking dead channels ...... ok', '> stripping ICE layer ........ ok', '> spoofing handshake ......... ok', '> injecting ghost process .... ok', '> trace detected, rerouting ... ok', '> access: OVERRIDE'];
-  var li = 0, cur = 0, wanted = false, closing = false, realRemove = pre.remove.bind(pre);
-  pre.remove = function () { wanted = true; };
+  var li = 0, cur = 0, wanted = false, closing = false, forced = false, realRemove = pre.remove.bind(pre);
+  pre.remove = function () { wanted = true; scan(); };
+
+  var seen = new Set(), total = 0, done = 0;
+  function track(el) {
+    if (seen.has(el)) return;
+    seen.add(el); total++;
+    var finish = function () { done++; };
+    if (el.tagName === 'VIDEO') {
+      if (!el.getAttribute('src') || el.readyState >= 2) return finish();
+      var once = function () { el.removeEventListener('loadeddata', once); el.removeEventListener('error', once); finish(); };
+      el.addEventListener('loadeddata', once); el.addEventListener('error', once);
+      return;
+    }
+    var ready = new Promise(function (res) {
+      if (el.complete) return res();
+      el.addEventListener('load', res, { once: true });
+      el.addEventListener('error', res, { once: true });
+    });
+    ready.then(function () { return el.decode ? el.decode().catch(function () {}) : 0; }).then(finish);
+  }
+  function scan() {
+    document.querySelectorAll('img[src], video[src]').forEach(track);
+  }
+  scan();
+  document.addEventListener('DOMContentLoaded', scan);
+  window.addEventListener('load', scan);
+
   var lt = setInterval(function () {
     if (li >= lines.length) { clearInterval(lt); return; }
     var p = document.createElement('p'); p.textContent = lines[li++]; log.appendChild(p);
@@ -1753,8 +1779,11 @@ html body #preloader{display:flex!important;align-items:center;justify-content:c
   function tick(now) {
     if (closing) return;
     var dt = Math.min(now - last, 200); last = now;
-    var el = now - t0, ready = wanted && el >= MIN;
-    var target = ready ? 100 : Math.min(94, (el / MIN) * 94);
+    var el = now - t0;
+    var allIn = wanted && total > 0 && done >= total;
+    var ready = (allIn || forced) && el >= MIN;
+    var frac = total ? done / total : 0;
+    var target = ready ? 100 : Math.min(94, frac * 94);
     cur += (target - cur) * (1 - Math.exp(-dt / 120));
     if (ready && cur > 99.4) { cur = 100; }
     bar.style.setProperty('--p', cur.toFixed(1) + '%');
@@ -1764,8 +1793,8 @@ html body #preloader{display:flex!important;align-items:center;justify-content:c
     requestAnimationFrame(tick);
   }
   requestAnimationFrame(tick);
-  setTimeout(function () { if (!closing) { wanted = true; } }, 8000);
-  setTimeout(function () { if (document.getElementById('preloader')) realRemove(); }, 12000);
+  setTimeout(function () { forced = true; }, 20000);
+  setTimeout(function () { if (document.getElementById('preloader')) realRemove(); }, 24000);
 })();
 </script>
 
@@ -2369,10 +2398,6 @@ html body #preloader{display:flex!important;align-items:center;justify-content:c
 })();
 </script>
 <style id="hero-intro-style">
-  #boot-log{position:absolute;top:14px;left:16px;z-index:6;max-width:calc(100% - 170px);font:600 11px/1.7 'Orbitron',monospace;letter-spacing:.06em;color:#26D7E8;text-shadow:0 0 6px rgba(38,215,232,.8);text-transform:none;white-space:pre;overflow:hidden;pointer-events:none}
-  #boot-log b{color:#FF2E88;font-weight:900;text-shadow:0 0 6px rgba(255,46,136,.8)}
-  #boot-log.typing::after{content:"\2588";animation:hb-caret .5s steps(1) infinite}
-  #boot-log.done{opacity:0;transition:opacity .5s}
   #boot-sweep{position:absolute;left:0;right:0;top:0;height:2px;z-index:5;opacity:0;pointer-events:none;background:linear-gradient(90deg,transparent,#26D7E8 20%,#FF2E88 80%,transparent);box-shadow:0 0 14px 4px rgba(38,215,232,.55)}
   #hero.hb #boot-sweep{animation:hb-sweep .9s cubic-bezier(.5,0,.3,1) both}
   #hero.hb .works-box{animation:hb-crt .7s cubic-bezier(.2,.8,.2,1) .15s both}
@@ -2384,8 +2409,7 @@ html body #preloader{display:flex!important;align-items:center;justify-content:c
   @keyframes hb-sweep{0%{top:0;opacity:1}90%{opacity:1}100%{top:100%;opacity:0}}
   @keyframes hb-crt{0%{opacity:0;transform:scale(1,.01);filter:brightness(4)}35%{opacity:1;transform:scale(1,.01);filter:brightness(3)}70%{transform:scale(1,1.05);filter:brightness(1.6)}100%{opacity:1;transform:none;filter:none}}
   @keyframes hb-flick{0%{opacity:0}15%{opacity:1}30%{opacity:.1}45%{opacity:1}60%{opacity:.4}80%{opacity:1}100%{opacity:1}}
-  @media(max-width:576px){#boot-log{font-size:9px;max-width:calc(100% - 130px)}}
-  @media(prefers-reduced-motion:reduce){#boot-log,#boot-sweep{display:none}}
+  @media(prefers-reduced-motion:reduce){#boot-sweep{display:none}}
 </style>
 <script id="hero-intro">
 // coded intro every time the hero is entered: boot log, scan line, CRT power-on, name decode
@@ -2393,9 +2417,9 @@ html body #preloader{display:flex!important;align-items:center;justify-content:c
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   var hero = document.getElementById('hero'), root = document.documentElement;
   var h2 = hero.querySelector('h2'), name = h2.textContent.trim(), running = false;
-  var log = document.createElement('div'), sweep = document.createElement('div');
-  log.id = 'boot-log'; sweep.id = 'boot-sweep';
-  hero.append(sweep, log);
+  var sweep = document.createElement('div');
+  sweep.id = 'boot-sweep';
+  hero.append(sweep);
 
   function decode(el, text, dur) {
     var glyphs = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#$%&<>/|*+=', t0 = performance.now();
@@ -2410,45 +2434,12 @@ html body #preloader{display:flex!important;align-items:center;justify-content:c
     })();
   }
 
-  function type(lines, done) {
-    var out = [], li = 0, ci = 0;
-    log.className = 'typing';
-    (function step() {
-      if (li >= lines.length) { log.className = ''; return done(); }
-      var l = lines[li];
-      if (ci <= l[0].length) {
-        log.innerHTML = out.concat(['> ' + l[0].slice(0, ci)]).join('\n');
-        ci++; return setTimeout(step, 12);
-      }
-      out.push('> ' + l[0] + '<b>' + l[1] + '</b>');
-      log.innerHTML = out.join('\n');
-      li++; ci = 0; setTimeout(step, 90);
-    })();
-  }
-
   function play() {
     if (running) return;
     running = true;
-    var n = hero.querySelectorAll('.works-track a').length || '--';
     hero.classList.remove('hb'); void hero.offsetWidth; hero.classList.add('hb');
     decode(h2, name, 900);
-    log.classList.remove('done');
-    type([
-      ['boot portfolio.exe ....... ', 'ok'],
-      ['load neon.drivers ........ ', 'ok'],
-      ['mount /works [' + n + ' files] .. ', 'ok'],
-      ['compile 3d_models.obj .... ', 'ok'],
-      ['render walk_cycle.mp4 .... ', 'ok'],
-      ['bypass firewall .......... ', 'ok'],
-      ['decrypt identity ......... ', 'ok'],
-      ['user: mark_agagad ........ ', 'verified'],
-      ['scan memory sectors ...... ', 'corrupted'],
-      ['signal ................... ', 'lost']
-    ], function () {
-      setTimeout(function () { log.classList.add('done'); }, 2000);
-      setTimeout(function () { log.innerHTML = ''; running = false; }, 2600);
-    });
-    setTimeout(function () { hero.classList.remove('hb'); h2.textContent = name; }, 2100);
+    setTimeout(function () { hero.classList.remove('hb'); h2.textContent = name; running = false; }, 2100);
   }
   window.heroIntro = play;
 
@@ -2551,7 +2542,7 @@ addEventListener('click', function (e) {
 </script>
 
 <style id="badge-home-space">@media(max-width:1199px){html.locked #hero.hero::after{right:12px!important}}</style>
-<style id="topbar-align">@media(max-width:1199px){#uncorrupt{top:12px!important;height:30px!important;box-sizing:border-box!important;padding-top:0!important;padding-bottom:0!important;display:flex!important;align-items:center!important}#hero.hero::after{top:12px!important;height:30px!important;box-sizing:border-box!important;padding-top:0!important;padding-bottom:0!important;line-height:30px!important}#boot-log{top:50px!important}}</style>
+<style id="topbar-align">@media(max-width:1199px){#uncorrupt{top:12px!important;height:30px!important;box-sizing:border-box!important;padding-top:0!important;padding-bottom:0!important;display:flex!important;align-items:center!important}#hero.hero::after{top:12px!important;height:30px!important;box-sizing:border-box!important;padding-top:0!important;padding-bottom:0!important;line-height:30px!important}}</style>
 <style id="topbar-align-portfolio">@media(max-width:1199px){html:not(.locked) #uncorrupt,html:not(.locked) #hero.hero::after{top:22px!important}}</style>
 <style id="desktop-burger">
 @media(min-width:1200px){
@@ -2648,8 +2639,7 @@ html.clean body:not(.glightbox-open) #hero.hero.hero::after{
 })();
 </script>
 <style id="menu-on-top">html body #header{z-index:10001!important}#header.header-show ~ #uncorrupt{display:none!important}#header.header-show ~ main #hero.hero::after{display:none!important}</style>
-<style id="boot-space">#boot-log{top:60px!important}</style>
-<style id="uncorrupt-place">@media(min-width:1200px){#uncorrupt{left:316px}html.locked #uncorrupt{left:12px}}#header.header-show ~ #uncorrupt{display:none}@media(max-width:768px){#uncorrupt{top:8px;left:8px;padding:5px 9px;font-size:10px;letter-spacing:.08em}#boot-log{top:46px!important;left:8px!important}}</style>
+<style id="uncorrupt-place">@media(min-width:1200px){#uncorrupt{left:316px}html.locked #uncorrupt{left:12px}}#header.header-show ~ #uncorrupt{display:none}@media(max-width:768px){#uncorrupt{top:8px;left:8px;padding:5px 9px;font-size:10px;letter-spacing:.08em}}</style>
 <style id="stable-where">html.clean body:not(.glightbox-open) #hero.hero::after{display:block!important;content:attr(data-badge)!important;animation:none!important}</style>
 <style id="badge-cyber">
   @property --beam{syntax:'<percentage>';inherits:false;initial-value:-40%}
