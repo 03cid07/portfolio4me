@@ -2474,6 +2474,42 @@ addEventListener('click', function (e) {
 <style id="badge-home-space">@media(max-width:1199px){html.locked #hero.hero::after{right:12px!important}}</style>
 <style id="topbar-align">@media(max-width:1199px){#uncorrupt{top:12px!important;height:30px!important;box-sizing:border-box!important;padding-top:0!important;padding-bottom:0!important;display:flex!important;align-items:center!important}#hero.hero::after{top:12px!important;height:30px!important;box-sizing:border-box!important;padding-top:0!important;padding-bottom:0!important;line-height:30px!important}#boot-log{top:50px!important}}</style>
 <style id="topbar-align-portfolio">@media(max-width:1199px){html:not(.locked) #uncorrupt,html:not(.locked) #hero.hero::after{top:22px!important}}</style>
+<style id="desktop-burger">
+@media(min-width:1200px){
+  #header .header-toggle.header-toggle{display:flex!important;width:44px;height:44px;border-radius:0;background:linear-gradient(135deg,#FF2E88,#3A2F4A 55%,#26D7E8);color:#26D7E8;text-shadow:2px 0 #FF2E88,0 0 8px #26D7E8;clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px)}
+  #header .header-toggle::after{content:"";position:absolute;inset:2px;z-index:-1;background:#0E0B12;clip-path:polygon(11px 0,100% 0,100% calc(100% - 11px),calc(100% - 11px) 100%,0 100%,0 11px)}
+  #header .header-toggle.bi-x{color:#05121A;text-shadow:none}
+  #header .header-toggle.bi-x::after{background:#26D7E8}
+  .header~main,.header~#footer{transition:margin-left .3s ease-in-out}
+  html.nav-collapsed #header{left:-340px}
+  html.nav-collapsed .header~main,html.nav-collapsed .header~#footer{margin-left:0}
+  #uncorrupt{transition:left .3s ease-in-out}
+  html.nav-collapsed #uncorrupt{left:12px}
+  html:not(.locked) #hero.hero::after{right:74px}
+}
+</style>
+<script id="desktop-burger-js">
+(function () {
+  var root = document.documentElement, hdr = document.getElementById('header');
+  var btn = hdr && hdr.querySelector('.header-toggle');
+  var DESK = matchMedia('(min-width:1200px)');
+  if (!btn) return;
+  function icon(open) { btn.classList.toggle('bi-x', open); btn.classList.toggle('bi-list', !open); }
+  function sync() {
+    if (DESK.matches) { hdr.classList.remove('header-show'); icon(!root.classList.contains('nav-collapsed')); }
+    else { icon(hdr.classList.contains('header-show')); }
+  }
+  window.addEventListener('click', function (e) {
+    if (!DESK.matches || e.target !== btn) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    root.classList.toggle('nav-collapsed');
+    icon(!root.classList.contains('nav-collapsed'));
+    setTimeout(function () { window.dispatchEvent(new Event('resize')); }, 350);
+  }, true);
+  if (DESK.addEventListener) DESK.addEventListener('change', sync);
+  sync();
+})();
+</script>
 <style id="boot-space">#boot-log{top:60px!important}</style>
 <style id="uncorrupt-place">@media(min-width:1200px){#uncorrupt{left:316px}html.locked #uncorrupt{left:12px}}#header.header-show ~ #uncorrupt{display:none}@media(max-width:768px){#uncorrupt{top:8px;left:8px;padding:5px 9px;font-size:10px;letter-spacing:.08em}#boot-log{top:46px!important;left:8px!important}}</style>
 <style id="stable-where">html.clean body:not(.glightbox-open) #hero.hero::after{display:block!important;content:attr(data-badge)!important;animation:none!important}</style>
