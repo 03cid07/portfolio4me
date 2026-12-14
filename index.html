@@ -1728,10 +1728,30 @@ html body #preloader{display:flex!important;align-items:center;justify-content:c
 @media(prefers-reduced-motion:reduce){#preloader *{animation:none!important}}
 </style>
 <div id="preloader"><div class="dk-vig"></div><div class="dk-sweep"></div><span class="dk-c tl"></span><span class="dk-c tr"></span><span class="dk-c bl"></span><span class="dk-c br"></span><div class="dk-wrap"><svg class="dk-core" viewBox="-100 -100 200 200"><path d="M0 -92L92 0L0 92L-92 0Z"/><g class="r"><path d="M0 -70L70 0L0 70L-70 0Z" stroke-dasharray="26 10"/></g><path d="M0 -44L44 0L0 44L-44 0Z" stroke="#7A0C14" stroke-width="6"/><path d="M-62 -22L-84 0L-62 22M62 -22L84 0L62 22" stroke-width="5"/><circle class="eye" r="7"/></svg><div class="dk-title" data-t="LOADING">LOADING</div><div class="dk-bar"><i></i></div><div class="dk-meta"><b class="dk-pct">0%</b><span class="dk-state">BREACHING</span></div><div class="dk-log"></div></div></div>
+<style id="dk-stable">
+html body #preloader.stable{background:radial-gradient(ellipse at 50% 42%,rgba(38,215,232,.16),transparent 62%),#05121A!important}
+.stable .dk-sweep,.stable .dk-log,.stable .dk-title:before,.stable .dk-title:after,.stable .dk-state:after{display:none}
+.stable .dk-c{border-color:rgba(38,215,232,.55)}
+.stable .dk-wrap{animation:none}
+.stable .dk-core{animation:none;stroke:#26D7E8;filter:drop-shadow(0 0 6px rgba(38,215,232,.6))}
+.stable .dk-core .r{animation:dk-spin 14s linear infinite}
+.stable .dk-core .eye{animation:none;fill:#26D7E8}
+.stable .dk-core [stroke="#7A0C14"]{stroke:#0F6E78}
+.stable .dk-title{text-shadow:0 0 12px rgba(38,215,232,.65)}
+.stable .dk-bar{background:#26D7E8}
+.stable .dk-bar i{background:#05121A}
+.stable .dk-bar i:after{background:#26D7E8;box-shadow:0 0 10px rgba(38,215,232,.7)}
+.stable .dk-meta{color:#26D7E8;text-shadow:none}
+#preloader.stable.out{animation:dk-fade .4s ease forwards}
+@keyframes dk-fade{to{opacity:0}}
+</style>
 <script id="dark-preloader-js">
 (function () {
   var pre = document.getElementById('preloader');
   if (!pre) return;
+  var stable = document.documentElement.classList.contains('clean');
+  try { if (localStorage.getItem('clean') === '1') stable = true; } catch (e) {}
+  if (stable) { pre.classList.add('stable'); pre.querySelector('.dk-state').textContent = 'SYNCING'; }
   var t0 = performance.now(), MIN = 1200;
   var bar = pre.querySelector('.dk-bar i'), pct = pre.querySelector('.dk-pct'), st = pre.querySelector('.dk-state'), log = pre.querySelector('.dk-log');
   var lines = ['> waking dead channels ...... ok', '> stripping ICE layer ........ ok', '> spoofing handshake ......... ok', '> injecting ghost process .... ok', '> trace detected, rerouting ... ok', '> access: OVERRIDE'];
@@ -1763,7 +1783,7 @@ html body #preloader{display:flex!important;align-items:center;justify-content:c
   document.addEventListener('DOMContentLoaded', scan);
   window.addEventListener('load', scan);
 
-  var lt = setInterval(function () {
+  var lt = stable ? 0 : setInterval(function () {
     if (li >= lines.length) { clearInterval(lt); return; }
     var p = document.createElement('p'); p.textContent = lines[li++]; log.appendChild(p);
     while (log.children.length > 5) log.removeChild(log.firstChild);
@@ -1771,7 +1791,7 @@ html body #preloader{display:flex!important;align-items:center;justify-content:c
   function close() {
     if (closing) return;
     closing = true; clearInterval(lt);
-    st.textContent = 'ACCESS GRANTED';
+    st.textContent = stable ? 'READY' : 'ACCESS GRANTED';
     pre.classList.add('out');
     setTimeout(realRemove, 450);
   }
@@ -1788,7 +1808,7 @@ html body #preloader{display:flex!important;align-items:center;justify-content:c
     if (ready && cur > 99.4) { cur = 100; }
     bar.style.setProperty('--p', cur.toFixed(1) + '%');
     pct.textContent = Math.round(cur) + '%';
-    if (!ready) st.textContent = cur < 35 ? 'BREACHING' : cur < 75 ? 'DECRYPTING' : 'OVERRIDING';
+    if (!ready) st.textContent = stable ? 'SYNCING' : cur < 35 ? 'BREACHING' : cur < 75 ? 'DECRYPTING' : 'OVERRIDING';
     if (cur >= 100) { close(); return; }
     requestAnimationFrame(tick);
   }
