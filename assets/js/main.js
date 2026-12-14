@@ -152,6 +152,25 @@
       });
     });
 
+    /* Re-measure the masonry columns whenever the container width settles.
+       Isotope reads the column width once at init; if the page layout shifts
+       afterwards (sidebar, fonts, scrollbar) cards would overlap/stick together. */
+    const isoContainer = isotopeItem.querySelector('.isotope-container');
+    let isoRaf = 0, isoLastW = 0;
+    const isoRelayout = function() {
+      cancelAnimationFrame(isoRaf);
+      isoRaf = requestAnimationFrame(function() { if (initIsotope) initIsotope.layout(); });
+    };
+    if ('ResizeObserver' in window) {
+      new ResizeObserver(function(entries) {
+        const w = Math.round(entries[0].contentRect.width);
+        if (w !== isoLastW) { isoLastW = w; isoRelayout(); }
+      }).observe(isoContainer);
+    }
+    window.addEventListener('load', isoRelayout);
+    window.addEventListener('resize', isoRelayout);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(isoRelayout);
+
     isotopeItem.querySelectorAll('.isotope-filters li').forEach(function(filters) {
       filters.addEventListener('click', function() {
         isotopeItem.querySelector('.isotope-filters .filter-active').classList.remove('filter-active');

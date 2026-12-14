@@ -210,10 +210,22 @@
   .testimonials .testimonial-item .testimonial-img{border-color:#26D7E8!important;box-shadow:0 0 20px #26D7E8!important}
 </style>
 <style id="cyber-borders">
+  /* HUD frame card: chamfered corners + stepped notches, hatch + slot details */
   .portfolio .portfolio-item{filter:drop-shadow(0 0 7px rgba(38,215,232,.6))}
   .portfolio .portfolio-item:hover{filter:drop-shadow(0 0 12px #FF2E88)}
-  .portfolio .portfolio-content,.portfolio .portfolio-content:hover{padding:3px;border:0!important;border-radius:0!important;box-shadow:none!important;background:linear-gradient(135deg,#FF2E88,#3A2F4A 50%,#26D7E8);clip-path:polygon(22px 0,100% 0,100% calc(100% - 22px),calc(100% - 22px) 100%,0 100%,0 22px)}
-  .portfolio .portfolio-content img{clip-path:polygon(21px 0,100% 0,100% calc(100% - 21px),calc(100% - 21px) 100%,0 100%,0 21px)}
+  .portfolio .portfolio-content,.portfolio .portfolio-content:hover{
+    --frame:#26D7E8;
+    padding:12px 8px;border:0!important;border-radius:0!important;box-shadow:none!important;
+    background:
+      repeating-linear-gradient(135deg,#05121A 0 2px,transparent 2px 5px) calc(100% - 106px) 7px/48px 4px no-repeat,
+      repeating-linear-gradient(135deg,#05121A 0 2px,transparent 2px 5px) 78px calc(100% - 11px)/60px 4px no-repeat,
+      linear-gradient(#05121A,#05121A) calc(100% - 54px) calc(100% - 8px)/30px 4px no-repeat,
+      var(--frame);
+    clip-path:polygon(24px 0,calc(100% - 120px) 0,calc(100% - 112px) 5px,calc(100% - 58px) 5px,calc(100% - 50px) 0,calc(100% - 36px) 0,100% 36px,100% calc(100% - 28px),calc(100% - 28px) 100%,150px 100%,142px calc(100% - 5px),70px calc(100% - 5px),62px 100%,30px 100%,0 calc(100% - 30px),0 24px)}
+  .portfolio .portfolio-content:hover{--frame:#FF2E88}
+  .portfolio .portfolio-content img,.portfolio .portfolio-content video{clip-path:polygon(19px 0,calc(100% - 31px) 0,100% 31px,100% calc(100% - 23px),calc(100% - 23px) 100%,25px 100%,0 calc(100% - 25px),0 19px)}
+  .portfolio .portfolio-content .portfolio-info{left:8px;right:8px;bottom:12px;clip-path:polygon(0 0,100% 0,100% calc(100% - 23px),calc(100% - 23px) 100%,25px 100%,0 calc(100% - 25px))}
+  .portfolio .portfolio-content .portfolio-info{transform:translateY(calc(100% + 14px))}
   .portfolio .portfolio-content:hover img{transform:none}
 </style>
 <style id="cyber-nav">
@@ -277,7 +289,7 @@
 <style id="tap-panel">
   @media(hover:none){
     .portfolio .portfolio-content:hover img{filter:none}
-    .portfolio .portfolio-content:hover .portfolio-info{transform:translateY(100%)}
+    .portfolio .portfolio-content:hover .portfolio-info{transform:translateY(calc(100% + 14px))}
     .portfolio .portfolio-content.show-info img{filter:blur(3px) brightness(.6)}
     .portfolio .portfolio-content.show-info .portfolio-info{transform:translateY(0)}
   }
@@ -2204,7 +2216,7 @@ html body #preloader.stable{background:radial-gradient(ellipse at 50% 42%,rgba(3
   .hero::after{content:"SIGNAL LOST";position:absolute;top:22px;right:26px;z-index:5;pointer-events:none;padding:5px 12px;background:rgba(14,11,18,.88);border:1px solid #FF2E88;font:700 13px 'Orbitron',monospace;letter-spacing:.2em;color:#FF2E88;animation:gd-blink 1.3s infinite steps(1)}
   .hero h2::before{content:"sys.fail//";display:table;margin-bottom:10px;padding:3px 9px;background:rgba(14,11,18,.88);font:400 13px 'Orbitron',monospace;letter-spacing:.2em;text-transform:none;color:#FF2E88;text-shadow:none}
   .hero p::after{content:"  // geometric modelling, partly corrupted";display:inline-block;padding:3px 9px;font-size:.55em;letter-spacing:.1em;text-transform:none;color:#FF2E88;background:rgba(14,11,18,.88)}
-  .portfolio .portfolio-content::after{content:"corrupted 31%";position:absolute;left:10px;bottom:8px;z-index:4;pointer-events:none;padding:2px 7px;font:12px/1.4 monospace;letter-spacing:.05em;text-transform:none;color:#FF2E88;background:rgba(14,11,18,.88)}
+  .portfolio .portfolio-content::after{content:"corrupted 31%";position:absolute;left:22px;bottom:24px;z-index:4;pointer-events:none;padding:2px 7px;font:12px/1.4 monospace;letter-spacing:.05em;text-transform:none;color:#FF2E88;background:rgba(14,11,18,.88)}
   .portfolio .portfolio-item:nth-child(2n) .portfolio-content::after{content:"corrupted 12%"}
   .portfolio .portfolio-item:nth-child(3n) .portfolio-content::after{content:"corrupted 48%"}
   .portfolio .portfolio-item:nth-child(5n) .portfolio-content::after{content:"corrupted 7%"}
@@ -2641,7 +2653,7 @@ html.clean body:not(.glightbox-open) #hero.hero.hero::after{
 </style>
 <style id="label-hold">@keyframes gd-hold{75%{opacity:0}}html:not(.clean) body #hero.hero.hero::after{animation:gd-hold 2s infinite steps(1)!important}html:not(.clean) body #hero.hero.hero[data-badge="SIGNAL LOST"]::after{animation:gd-blink 1.3s infinite steps(1)!important}</style>
 <style id="video-blur2">
-.portfolio .portfolio-content:has(video)::before{content:"";position:absolute;z-index:0;top:3px;left:3px;right:3px;aspect-ratio:4/3;pointer-events:none;opacity:0;transition:opacity .4s ease;-webkit-backdrop-filter:blur(3px) brightness(.6);backdrop-filter:blur(3px) brightness(.6)}
+.portfolio .portfolio-content:has(video)::before{content:"";position:absolute;z-index:0;top:12px;left:8px;right:8px;aspect-ratio:4/3;pointer-events:none;opacity:0;transition:opacity .4s ease;-webkit-backdrop-filter:blur(3px) brightness(.6);backdrop-filter:blur(3px) brightness(.6)}
 @media(hover:hover){.portfolio .portfolio-content:has(video):hover::before{opacity:1}}
 .portfolio .portfolio-content.show-info:has(video)::before{opacity:1}
 </style>
