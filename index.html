@@ -1733,7 +1733,7 @@
 <script id="sem-carousel">
 (function () {
   var box = document.querySelector('.works-box'), track = box.querySelector('.works-track');
-  var count = document.querySelector('.works-count'), seen = {}, sems = [], keys = [], s = 0, i = 0, paused = false, moved = false;
+  var count = document.querySelector('.works-count'), seen = {}, sems = [], keys = [], s = 0, i = 0, pos = [], paused = false, moved = false;
   var X = [0, 62, 104, 130], S = [1, .8, .64, .5], O = [1, .7, .35, 0];
   var st = document.createElement('style');
   st.textContent = '#hero .works-box{overflow:visible;clip-path:inset(-170px 0 -170px 0);-webkit-mask:linear-gradient(90deg,transparent 0,#000 19%,#000 81%,transparent 100%) 0 -170px/100% calc(100% + 340px) no-repeat;mask:linear-gradient(90deg,transparent 0,#000 19%,#000 81%,transparent 100%) 0 -170px/100% calc(100% + 340px) no-repeat;-webkit-mask-clip:no-clip;mask-clip:no-clip}#hero h2,#hero p,#hero #get-started,#hero .works-count{position:relative;z-index:1}@media(max-width:768px){#hero .works-box{-webkit-mask:none;mask:none}#hero .works-box .works-track a{width:76%}#hero .works-box.works-box{margin-bottom:60px}#hero.hero{padding-top:136px!important;padding-bottom:24px!important}}';
@@ -1760,7 +1760,7 @@
     var rs = MOB.matches ? .68 : RS, ry = MOB.matches ? .7 : RY, bl = MOB.matches ? 2 : 3, br = MOB.matches ? .65 : .55; var n = sems.length, H = 0, prev = n > 2 ? (s - 1 + n) % n : -1, next = (s + 1) % n;
     [s, next, prev].forEach(function (g) {
       if (g < 0) return;
-      var list = sems[g], len = list.length, main = g === s, base = main ? i : 0;
+      var list = sems[g], len = list.length, main = g === s, base = main ? i : (pos[g] || 0);
       list.forEach(function (a, idx) {
         var d = idx - base;
         if (d > len / 2) d -= len;
@@ -1789,8 +1789,8 @@
     });
     count.textContent = (i + 1) + ' / ' + sems[s].length + '  \u2195 semester';
   }
-  function show(n) { var total = sems[s].length; i = (n + total) % total; layout(); }
-  function sem(step) { s = (s + step + sems.length) % sems.length; i = 0; layout(); }
+  function show(n) { var total = sems[s].length; i = (n + total) % total; pos[s] = i; layout(); }
+  function sem(step) { pos[s] = i; s = (s + step + sems.length) % sems.length; i = pos[s] || 0; layout(); }
   box.onmouseenter = function () { paused = true; };
   box.onmouseleave = function () { paused = false; };
   var x0 = null, y0 = null;
