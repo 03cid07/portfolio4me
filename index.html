@@ -1736,7 +1736,7 @@
   var count = document.querySelector('.works-count'), seen = {}, sems = [], keys = [], s = 0, i = 0, paused = false, moved = false;
   var X = [0, 62, 104, 130], S = [1, .8, .64, .5], O = [1, .7, .35, 0];
   var st = document.createElement('style');
-  st.textContent = '#hero .works-box{overflow:visible;clip-path:inset(-170px 0 -170px 0)}#hero h2,#hero p,#hero #get-started,#hero .works-count{position:relative;z-index:1}@media(max-width:768px){#hero .works-box .works-track a{width:76%}#hero .works-box.works-box{margin-bottom:60px}#hero.hero{padding-top:136px!important;padding-bottom:24px!important}}';
+  st.textContent = '#hero .works-box{overflow:visible;clip-path:inset(-170px 0 -170px 0);-webkit-mask:linear-gradient(90deg,transparent 0,#000 19%,#000 81%,transparent 100%) 0 -170px/100% calc(100% + 340px) no-repeat;mask:linear-gradient(90deg,transparent 0,#000 19%,#000 81%,transparent 100%) 0 -170px/100% calc(100% + 340px) no-repeat;-webkit-mask-clip:no-clip;mask-clip:no-clip}#hero h2,#hero p,#hero #get-started,#hero .works-count{position:relative;z-index:1}@media(max-width:768px){#hero .works-box{-webkit-mask:none;mask:none}#hero .works-box .works-track a{width:76%}#hero .works-box.works-box{margin-bottom:60px}#hero.hero{padding-top:136px!important;padding-bottom:24px!important}}';
   document.head.appendChild(st);
   document.querySelectorAll('.portfolio-content img, .portfolio-content video').forEach(function (img) {
     var src = img.getAttribute('src');
