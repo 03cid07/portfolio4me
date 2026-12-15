@@ -2771,5 +2771,11 @@ html.clean body:not(.glightbox-open) #hero.hero.hero::after{
   addEventListener('load', run);
 })();
 </script>
+<style id="corrupt-cards">
+  html:not(.clean) .portfolio .portfolio-content{--frame:#FF2E88}
+  html:not(.clean) .portfolio .portfolio-content:hover{--frame:#26D7E8}
+  html:not(.clean) .portfolio .portfolio-item{filter:drop-shadow(0 0 7px rgba(255,46,136,.6))}
+  html:not(.clean) .portfolio .portfolio-item:hover{filter:drop-shadow(0 0 12px #26D7E8)}
+</style>
 </body>
 </html>
