@@ -1736,8 +1736,8 @@ html body #preloader{display:flex!important;align-items:center;justify-content:c
 .dk-meta{display:flex;justify-content:space-between;width:100%;font:700 12px 'Orbitron',sans-serif;letter-spacing:.2em;color:#FF1E2D;text-shadow:0 0 8px rgba(255,30,45,.8)}
 .dk-meta b{color:#fff;font-weight:700}
 .dk-state:after{content:"_";animation:dk-blink .7s steps(1) infinite}
-.dk-log{display:flex;flex-direction:column;justify-content:flex-end;width:100%;height:92px;overflow:hidden;text-align:left;font:600 11px/1.65 'Orbitron',monospace;letter-spacing:.05em;color:rgba(255,30,45,.8);white-space:nowrap}
-.dk-log p{margin:0}
+.dk-log{display:flex;flex-direction:column;justify-content:flex-end;width:100%;height:176px;overflow:hidden;text-align:left;font:600 11px/1.65 'Orbitron',monospace;letter-spacing:.05em;color:rgba(255,30,45,.8);white-space:nowrap}
+.dk-log p{margin:0;display:flex;gap:6px}.dk-log p .n{white-space:nowrap}.dk-log p .d{flex:1;min-width:0;overflow:hidden;white-space:nowrap}.dk-log p.ok{color:#3dffa0!important;text-shadow:none!important}.dk-log p.bad{color:#ff4d5e!important;text-shadow:none!important}
 .dk-log p:last-child{color:#fff;text-shadow:0 0 8px #FF1E2D}
 #preloader.out{animation:dk-fade .12s ease .33s forwards}
 #preloader.out:not(.stable) .dk-core,#preloader.out:not(.stable) .dk-title{animation:dk-double .33s steps(1) forwards}
@@ -1787,10 +1787,33 @@ html body #preloader.stable{background:radial-gradient(ellipse at 50% 42%,rgba(3
   pre.remove = function () { wanted = true; scan(); };
 
   var seen = new Set(), total = 0, done = 0;
+  var okCount = 0, failCount = 0, logging = false, summarized = false, holdUntil = 0;
+  function row(cls, left, right) {
+    var p = document.createElement('p'); p.className = cls;
+    var a = document.createElement('span'); a.className = 'n'; a.textContent = '> ' + left; p.appendChild(a);
+    if (right) {
+      var d = document.createElement('span'); d.className = 'd'; d.textContent = new Array(160).join('.'); p.appendChild(d);
+      var r = document.createElement('span'); r.textContent = right; p.appendChild(r);
+    }
+    log.appendChild(p);
+    while (log.children.length > 9) log.removeChild(log.firstChild);
+  }
+  function logImg(el) {
+    var src = el.currentSrc || el.getAttribute('src') || '';
+    var bad = el.tagName === 'IMG' && (el.__failed || (el.complete && !el.naturalWidth && !/\.svg(\?|#|$)/i.test(src)));
+    if (bad) { failCount++; console.warn('[img failed]', src); } else okCount++;
+    if (!logging) { logging = true; clearInterval(lt); log.textContent = ''; }
+    var name = src.split('?')[0]; try { name = decodeURIComponent(name); } catch (e) {}
+    row(bad ? 'bad' : 'ok', name.split('/').pop() || src, bad ? 'FAILED' : 'ok');
+  }
+  function summary() {
+    if (!logging) { logging = true; clearInterval(lt); log.textContent = ''; }
+    row(failCount ? 'bad' : 'ok', failCount ? okCount + ' ok / ' + failCount + ' FAILED' : 'all ' + okCount + ' images ok');
+  }
   function track(el) {
     if (seen.has(el)) return;
     seen.add(el); total++;
-    var finish = function () { done++; };
+    var finish = function () { done++; logImg(el); };
     if (el.tagName === 'VIDEO') {
       if (!el.getAttribute('src') || el.readyState >= 2) return finish();
       var once = function () { el.removeEventListener('loadeddata', once); el.removeEventListener('error', once); finish(); };
@@ -1800,7 +1823,7 @@ html body #preloader.stable{background:radial-gradient(ellipse at 50% 42%,rgba(3
     var ready = new Promise(function (res) {
       if (el.complete) return res();
       el.addEventListener('load', res, { once: true });
-      el.addEventListener('error', function () { window.__imgFail = (window.__imgFail || 0) + 1; console.warn('[img failed]', el.currentSrc || el.src); res(); }, { once: true });
+      el.addEventListener('error', function () { el.__failed = true; res(); }, { once: true });
     });
     ready.then(function () { return el.decode ? el.decode().catch(function () {}) : 0; }).then(finish);
   }
@@ -1832,12 +1855,13 @@ html body #preloader.stable{background:radial-gradient(ellipse at 50% 42%,rgba(3
     var dt = Math.min(now - last, 200); last = now;
     var el = now - t0;
     var allIn = wanted && total > 0 && done >= total;
-    var ready = (allIn || forced) && el >= MIN;
+    if ((allIn || forced) && el >= MIN && !summarized) { summarized = true; summary(); holdUntil = now + (failCount ? 2500 : 700); }
+    var ready = (allIn || forced) && el >= MIN && summarized && now >= holdUntil;
     var frac = total ? done / total : 0;
     var target = ready ? 100 : Math.min(94, frac * 94);
     cur += (target - cur) * (1 - Math.exp(-dt / 120));
     if (ready && cur > 99.4) { cur = 100; }
-    img.textContent = 'IMG ' + done + '/' + total + (window.__imgFail ? ' FAIL ' + window.__imgFail : '');
+    img.textContent = 'IMG ' + done + '/' + total;
     bar.style.setProperty('--p', cur.toFixed(1) + '%');
     pct.textContent = Math.round(cur) + '%';
     if (!ready) st.textContent = stable ? 'SYNCING' : cur < 35 ? 'BREACHING' : cur < 75 ? 'DECRYPTING' : 'OVERRIDING';
