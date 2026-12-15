@@ -1800,7 +1800,7 @@ html body #preloader.stable{background:radial-gradient(ellipse at 50% 42%,rgba(3
     var ready = new Promise(function (res) {
       if (el.complete) return res();
       el.addEventListener('load', res, { once: true });
-      el.addEventListener('error', res, { once: true });
+      el.addEventListener('error', function () { window.__imgFail = (window.__imgFail || 0) + 1; console.warn('[img failed]', el.currentSrc || el.src); res(); }, { once: true });
     });
     ready.then(function () { return el.decode ? el.decode().catch(function () {}) : 0; }).then(finish);
   }
@@ -1837,7 +1837,7 @@ html body #preloader.stable{background:radial-gradient(ellipse at 50% 42%,rgba(3
     var target = ready ? 100 : Math.min(94, frac * 94);
     cur += (target - cur) * (1 - Math.exp(-dt / 120));
     if (ready && cur > 99.4) { cur = 100; }
-    img.textContent = 'IMG ' + done + '/' + total;
+    img.textContent = 'IMG ' + done + '/' + total + (window.__imgFail ? ' FAIL ' + window.__imgFail : '');
     bar.style.setProperty('--p', cur.toFixed(1) + '%');
     pct.textContent = Math.round(cur) + '%';
     if (!ready) st.textContent = stable ? 'SYNCING' : cur < 35 ? 'BREACHING' : cur < 75 ? 'DECRYPTING' : 'OVERRIDING';
