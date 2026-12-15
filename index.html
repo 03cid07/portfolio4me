@@ -1846,7 +1846,7 @@ html body #preloader.stable{background:radial-gradient(ellipse at 50% 42%,rgba(3
     if (closing) return;
     closing = true; clearInterval(lt);
     st.textContent = stable ? 'READY' : 'ACCESS GRANTED';
-    pre.classList.add('out');
+    pre.classList.add('out'); if (window.heroIntro) window.heroIntro();
     setTimeout(realRemove, 450);
   }
   var last = performance.now();
@@ -1855,7 +1855,7 @@ html body #preloader.stable{background:radial-gradient(ellipse at 50% 42%,rgba(3
     var dt = Math.min(now - last, 200); last = now;
     var el = now - t0;
     var allIn = wanted && total > 0 && done >= total;
-    if ((allIn || forced) && el >= MIN && !summarized) { summarized = true; summary(); holdUntil = now + (failCount ? 2500 : 700); }
+    if ((allIn || forced) && el >= MIN && !summarized) { summarized = true; summary(); holdUntil = now + (failCount ? 2500 : 200); }
     var ready = (allIn || forced) && el >= MIN && summarized && now >= holdUntil;
     var frac = total ? done / total : 0;
     var target = ready ? 100 : Math.min(94, frac * 94);
