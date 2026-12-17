@@ -2802,12 +2802,12 @@ html.clean body:not(.glightbox-open) #hero.hero.hero::after{
     if (ms) timer = setTimeout(hide, ms);
   }
   function hide() { clearTimeout(timer); tip.classList.remove('show'); }
-  btn.addEventListener('mouseenter', function () { show(); });
-  btn.addEventListener('mouseleave', hide);
+  btn.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') show(); });
+  btn.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') hide(); });
   btn.addEventListener('focus', function () { if (btn.matches(':focus-visible')) show(); });
   btn.addEventListener('blur', hide);
-  btn.addEventListener('click', hide);
-  window.addEventListener('scroll', hide, { passive: true });
+  btn.addEventListener('click', function () { show(3000); });
+  
   window.addEventListener('resize', hide);
   /* show a hint once the loader is gone */
   (function ready() {
