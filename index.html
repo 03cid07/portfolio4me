@@ -2777,5 +2777,44 @@ html.clean body:not(.glightbox-open) #hero.hero.hero::after{
   html:not(.clean) .portfolio .portfolio-item{filter:drop-shadow(0 0 7px rgba(255,46,136,.6))}
   html:not(.clean) .portfolio .portfolio-item:hover{filter:drop-shadow(0 0 12px #26D7E8)}
 </style>
+<style id="signal-tip-style">
+  #signal-tip{position:fixed;z-index:10002;padding:8px 12px;background:#0E0B12;border:1px solid #FF2E88;color:#fff;font:12px/1.4 monospace;white-space:nowrap;pointer-events:none;opacity:0;visibility:hidden;transform:translateY(-4px);transition:opacity .2s,transform .2s,visibility .2s}
+  #signal-tip::before{content:"";position:absolute;left:18px;top:-5px;width:8px;height:8px;background:#0E0B12;border-left:1px solid #FF2E88;border-top:1px solid #FF2E88;transform:rotate(45deg)}
+  #signal-tip.show{opacity:1;visibility:visible;transform:none}
+  html.clean #signal-tip,html.clean #signal-tip::before{border-color:#26D7E8}
+  #header.header-show ~ #signal-tip,body.glightbox-open #signal-tip{display:none}
+</style>
+<div id="signal-tip" role="tooltip"></div>
+<script id="signal-tip-js">
+(function () {
+  var btn = document.getElementById('uncorrupt'), tip = document.getElementById('signal-tip'), timer;
+  if (!btn || !tip) return;
+  btn.setAttribute('aria-describedby', 'signal-tip');
+  function show(ms) {
+    clearTimeout(timer);
+    var clean = document.documentElement.classList.contains('clean');
+    var verb = window.matchMedia('(hover: none)').matches ? 'Tap' : 'Click';
+    tip.textContent = verb + (clean ? ' to corrupt the signal' : ' to stabilize the signal');
+    var r = btn.getBoundingClientRect();
+    tip.style.left = r.left + 'px';
+    tip.style.top = (r.bottom + 10) + 'px';
+    tip.classList.add('show');
+    if (ms) timer = setTimeout(hide, ms);
+  }
+  function hide() { clearTimeout(timer); tip.classList.remove('show'); }
+  btn.addEventListener('mouseenter', function () { show(); });
+  btn.addEventListener('mouseleave', hide);
+  btn.addEventListener('focus', function () { if (btn.matches(':focus-visible')) show(); });
+  btn.addEventListener('blur', hide);
+  btn.addEventListener('click', hide);
+  window.addEventListener('scroll', hide, { passive: true });
+  window.addEventListener('resize', hide);
+  /* show a hint once the loader is gone */
+  (function ready() {
+    if (document.getElementById('preloader')) return setTimeout(ready, 200);
+    setTimeout(function () { show(5000); }, 800);
+  })();
+})();
+</script>
 </body>
 </html>
