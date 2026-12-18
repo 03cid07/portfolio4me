@@ -2835,41 +2835,138 @@ body.card-open #quick-nav,body.card-open #quick-drop,body.card-open #scroll-top,
 @keyframes cm-pop{from{transform:scale(.88);opacity:0}to{transform:none;opacity:1}}
 @media(prefers-reduced-motion:reduce){#card-modal.open,#card-modal .portfolio-item{animation:none}}
 </style>
+
+<style id="card-fx">
+#card-modal{flex-direction:column;gap:12px;
+  background:radial-gradient(circle at 50% 40%,rgba(255,46,136,.14),transparent 60%),
+             repeating-linear-gradient(0deg,rgba(38,215,232,.07) 0 1px,transparent 1px 4px),
+             rgba(5,8,14,.88)}
+#card-modal .portfolio-item{animation:none;will-change:transform,filter}
+#card-modal .portfolio-content{position:relative}
+.cm-scan{position:absolute;left:0;right:0;top:0;height:30%;z-index:5;pointer-events:none;opacity:0;
+  background:linear-gradient(180deg,transparent,rgba(38,215,232,.55) 50%,transparent);
+  mix-blend-mode:screen;animation:cm-scan .8s .2s ease-out 1 forwards}
+.cm-tag{font:700 12px 'Orbitron',monospace;letter-spacing:.25em;color:#26D7E8;pointer-events:none;
+  text-shadow:0 0 8px #26D7E8,2px 0 #FF2E88;animation:cm-in .35s .3s backwards,cm-flick 3.5s 1.2s infinite steps(1)}
+.cm-hint{font:10px/1.4 monospace;letter-spacing:.12em;color:rgba(255,255,255,.5);pointer-events:none;
+  animation:cm-in .35s .45s backwards}
+.cm-hint::after{content:"_";animation:cm-blink .8s steps(1) infinite}
+#card-modal .portfolio-content.show-info .portfolio-info h4,
+#card-modal .portfolio-content.show-info .portfolio-info p{animation:cm-text .5s steps(1)}
+@keyframes cm-scan{0%{transform:translateY(-110%);opacity:1}100%{transform:translateY(360%);opacity:0}}
+@keyframes cm-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes cm-flick{0%,10%,22%,60%,100%{opacity:1}11%{opacity:.3}13%{opacity:1}15%{opacity:.5}61%{opacity:.4}62%{opacity:1}}
+@keyframes cm-blink{50%{opacity:0}}
+@keyframes cm-text{0%{transform:translateX(-10px);text-shadow:-6px 0 #FF2E88,6px 0 #26D7E8;opacity:.3}
+  35%{transform:translateX(6px);text-shadow:4px 0 #FF2E88,-4px 0 #26D7E8;opacity:1}
+  65%{transform:translateX(-2px);opacity:.6}
+  100%{transform:none;text-shadow:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.cm-scan,.cm-tag,.cm-hint{animation:none}}
+</style>
 <script id="card-expand-js">
 (function () {
   var MQ = matchMedia('(max-width:768px)');
+  var REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var modal = document.createElement('div');
-  var origin = null;
+  var origin = null, item = null, busy = false, closing = false, fade = null;
   modal.id = 'card-modal';
   modal.className = 'portfolio';
   modal.setAttribute('role', 'dialog');
   modal.setAttribute('aria-modal', 'true');
   document.body.appendChild(modal);
 
-  function open(card) {
-    origin = card;
-    var item = document.createElement('div');
-    item.className = 'portfolio-item';
-    var clone = card.cloneNode(true);
-    clone.classList.remove('h-100', 'show-info');
-    clone.querySelectorAll('img').forEach(function (i) { i.classList.add('loaded'); i.removeAttribute('loading'); });
-    clone.querySelectorAll('video').forEach(function (v) {
-      v.muted = true; v.loop = true; v.playsInline = true; v.autoplay = true;
-      var p = v.play && v.play(); if (p && p.catch) p.catch(function () {});
-    });
-    item.appendChild(clone);
-    modal.innerHTML = '';
-    modal.appendChild(item);
-    modal.classList.add('open');
-    document.body.classList.add('card-open');
+  function make(cls, text) {
+    var d = document.createElement('div');
+    d.className = cls;
+    if (text) d.textContent = text;
+    return d;
   }
 
-  function close() {
-    if (!modal.classList.contains('open')) return;
+  function open(card) {
+    if (busy || closing) return;
+    busy = true;
+    origin = card;
+    var from = card.getBoundingClientRect();
+    var srcVids = card.querySelectorAll('video');
+    item = make('portfolio-item');
+    var clone = card.cloneNode(true);
+    clone.classList.remove('h-100', 'show-info');
+    var imgs = [].slice.call(clone.querySelectorAll('img'));
+    imgs.forEach(function (i) { i.classList.add('loaded'); i.removeAttribute('loading'); });
+    [].forEach.call(clone.querySelectorAll('video'), function (v, n) {
+      var sv = srcVids[n];
+      v.style.aspectRatio = (sv && sv.videoWidth) ? (sv.videoWidth + '/' + sv.videoHeight) : '16/9';
+      v.muted = true; v.loop = true; v.playsInline = true; v.autoplay = true;
+    });
+    var scan = document.createElement('i');
+    scan.className = 'cm-scan';
+    clone.appendChild(scan);
+    item.appendChild(clone);
+    item.style.visibility = 'hidden';
+    modal.innerHTML = '';
+    modal.appendChild(make('cm-tag', '// ACCESS GRANTED'));
+    modal.appendChild(item);
+    modal.appendChild(make('cm-hint', 'TAP CARD FOR INFO  //  TAP OUTSIDE TO EXIT'));
+    modal.classList.add('open');
+    document.body.classList.add('card-open');
+    [].forEach.call(clone.querySelectorAll('video'), function (v) {
+      var p = v.play && v.play(); if (p && p.catch) p.catch(function () {});
+    });
+    var ready = Promise.all(imgs.map(function (i) { return i.decode ? i.decode().catch(function () {}) : 0; }));
+    Promise.race([ready, new Promise(function (r) { setTimeout(r, 350); })]).then(function () { grow(from, card); });
+  }
+
+  function grow(from, card) {
+    if (!item || origin !== card) return;
+    var to = item.getBoundingClientRect();
+    card.style.visibility = 'hidden';
+    item.style.visibility = '';
+    if (REDUCE || !item.animate || !from.width || !to.width) { busy = false; return; }
+    var dx = from.left - to.left, dy = from.top - to.top;
+    var sx = from.width / to.width, sy = from.height / to.height;
+    item.style.transformOrigin = '0 0';
+    var a = item.animate([
+      { offset: 0,   transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + sx + ',' + sy + ')', opacity: .5, filter: 'brightness(2.2) drop-shadow(0 0 0 #26D7E8) drop-shadow(0 0 0 #FF2E88)' },
+      { offset: .55, transform: 'translate(' + (dx * .15) + 'px,' + (dy * .15) + 'px) scale(' + (1 + (sx - 1) * .15) + ',' + (1 + (sy - 1) * .15) + ')', opacity: 1, filter: 'brightness(1.5) drop-shadow(-6px 0 #FF2E88) drop-shadow(6px 0 #26D7E8)' },
+      { offset: .72, transform: 'translate(-6px,1px) skewX(4deg)', filter: 'brightness(1.3) drop-shadow(6px 0 #FF2E88) drop-shadow(-6px 0 #26D7E8)' },
+      { offset: .84, transform: 'translate(4px,-1px) skewX(-3deg)', filter: 'brightness(1.2) drop-shadow(-3px 0 #FF2E88) drop-shadow(3px 0 #26D7E8)' },
+      { offset: 1,   transform: 'none', opacity: 1 }
+    ], { duration: 520, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    a.onfinish = a.oncancel = function () { busy = false; };
+  }
+
+  function finish() {
+    if (fade) { fade.cancel(); fade = null; }
     modal.classList.remove('open');
     modal.innerHTML = '';
     document.body.classList.remove('card-open');
-    origin = null;
+    if (origin) origin.style.visibility = '';
+    origin = null; item = null; busy = false; closing = false;
+  }
+
+  function close() {
+    if (!modal.classList.contains('open') || closing || !item) return;
+    if (REDUCE || !item.animate) { finish(); return; }
+    closing = true;
+    var to = item.getBoundingClientRect();
+    var from = (origin && origin.isConnected) ? origin.getBoundingClientRect() : null;
+    var seen = from && from.width > 0 && from.bottom > 0 && from.top < innerHeight;
+    var kf;
+    if (seen) {
+      var dx = from.left - to.left, dy = from.top - to.top;
+      var sx = from.width / to.width, sy = from.height / to.height;
+      item.style.transformOrigin = '0 0';
+      kf = [
+        { offset: 0,   transform: 'none', opacity: 1 },
+        { offset: .25, transform: 'translate(5px,0) skewX(-4deg)', filter: 'brightness(1.5) drop-shadow(5px 0 #FF2E88) drop-shadow(-5px 0 #26D7E8)' },
+        { offset: 1,   transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + sx + ',' + sy + ')', opacity: .3, filter: 'brightness(2) drop-shadow(0 0 0 #26D7E8) drop-shadow(0 0 0 #FF2E88)' }
+      ];
+    } else {
+      kf = [{ transform: 'none', opacity: 1 }, { transform: 'scale(.9)', opacity: 0 }];
+    }
+    fade = modal.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, easing: 'ease-in', fill: 'forwards' });
+    var a = item.animate(kf, { duration: 320, easing: 'cubic-bezier(.6,0,.8,.3)', fill: 'forwards' });
+    a.onfinish = finish;
   }
 
   document.addEventListener('click', function (e) {
@@ -2881,11 +2978,12 @@ body.card-open #quick-nav,body.card-open #quick-drop,body.card-open #scroll-top,
   });
 
   modal.addEventListener('click', function (e) {
+    if (busy || closing) return;
     var link = e.target.closest('a');
     if (link && origin) {
       e.preventDefault();
       var real = origin.querySelector('a.glightbox');
-      close();
+      finish();
       if (real) setTimeout(function () { real.click(); }, 60);
       return;
     }
@@ -2895,7 +2993,8 @@ body.card-open #quick-nav,body.card-open #quick-drop,body.card-open #scroll-top,
   });
 
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
-  (MQ.addEventListener ? MQ.addEventListener('change', close) : MQ.addListener(close));
+  var gone = function () { finish(); };
+  (MQ.addEventListener ? MQ.addEventListener('change', gone) : MQ.addListener(gone));
 })();
 </script></body>
 </html>
